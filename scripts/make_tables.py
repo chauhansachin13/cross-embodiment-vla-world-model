@@ -147,6 +147,56 @@ def stage0_dataset_section(report: dict[str, Any]) -> list[str]:
     return out
 
 
+def stage0_sim_section(check: dict[str, Any]) -> list[str]:
+    out = [
+        "",
+        "## Simulators",
+        "",
+        f"Started without a display (`MUJOCO_GL={fmt(check.get('MUJOCO_GL'))}`) by `scripts/check_sims.py`, "
+        "built the way `lerobot-eval` builds them, reset, then stepped with zero actions. A mean pixel value "
+        "of 0 would mean a black image.",
+        "",
+    ]
+    rows = []
+    for name, sim in check.get("simulators", {}).items():
+        if not sim.get("ok"):
+            rows.append([name, MISSING, MISSING, MISSING, MISSING, MISSING, f"failed: {fmt(sim.get('error'))}"])
+            continue
+        obs = sim.get("observation_after_steps", {})
+        cameras = ", ".join(
+            f"`{key}` {'x'.join(str(d) for d in value.get('shape', [])[1:])} "
+            f"(mean pixel {fmt(value.get('mean'), '.1f')})"
+            for key, value in obs.items()
+            if value.get("dtype") == "uint8"
+        )
+        state = obs.get("observation.state", {}).get("shape") or [None]
+        step_s = sim.get("mean_step_s")
+        rows.append(
+            [
+                name,
+                f"{fmt(sim.get('suite'))}, task {fmt(sim.get('task_id'))}",
+                cameras or MISSING,
+                fmt(state[-1]),
+                fmt(sim.get("make_and_reset_s"), ".1f"),
+                fmt(step_s * 1000 if isinstance(step_s, int | float) else None, ".1f"),
+                "ok",
+            ]
+        )
+    out += md_table(
+        [
+            "Simulator",
+            "Task",
+            "Cameras (mean pixel value)",
+            "State dim",
+            "Build and reset (s)",
+            "Time per step (ms)",
+            "Status",
+        ],
+        rows,
+    )
+    return out
+
+
 def stage0_runs_section(stage_dir: Path) -> list[str]:
     out: list[str] = []
     train_rows, eval_rows = [], []
@@ -226,6 +276,9 @@ def stage0_tables(stage_dir: Path) -> str | None:
     report_path = stage_dir / "dataset_report.json"
     if report_path.exists():
         parts += stage0_dataset_section(load_json(report_path))
+    sim_path = stage_dir / "sim_check.json"
+    if sim_path.exists():
+        parts += stage0_sim_section(load_json(sim_path))
     parts += stage0_runs_section(stage_dir)
     return "\n".join(parts).rstrip() + "\n"
 
