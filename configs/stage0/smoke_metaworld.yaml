@@ -1,0 +1,35 @@
+# Stage 0 smoke test: does SmolVLA train and evaluate end to end on Meta-World?
+# A pipeline check, not a result: 200 steps on 5 episodes, then 1 closed-loop episode.
+run_id: stage0_smoke_metaworld
+stage: 0
+seed: 1000
+
+dataset:
+  repo_id: lerobot/metaworld_mt50
+  revision: b46a1c185a2368660650a82ac5a5083a56722f48
+  episodes: [0, 1, 2, 3, 4]
+
+policy:
+  type: smolvla
+  load_vlm_weights: true      # SmolVLM2 backbone weights; the action expert starts from scratch
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 20
+  scheduler_decay_steps: 200
+
+train:
+  steps: 200
+  batch_size: 8
+  num_workers: 2
+  log_freq: 10
+  save_freq: 200
+  gpus: 1
+
+eval:
+  env:
+    type: metaworld
+    task: assembly-v3         # episode 0 of the dataset is this task (task_index 0)
+  n_episodes: 1
+  batch_size: 1
+  use_async_envs: false
+  seed: 1000

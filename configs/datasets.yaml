@@ -1,0 +1,8 @@
+# Pinned dataset revisions (Hugging Face Hub commit SHAs, checked 2026-12-07).
+# Every experiment config must use these revisions; tests/test_config.py enforces it.
+libero:
+  repo_id: lerobot/libero
+  revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+metaworld:
+  repo_id: lerobot/metaworld_mt50
+  revision: b46a1c185a2368660650a82ac5a5083a56722f48

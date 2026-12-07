@@ -1,0 +1,36 @@
+# Stage 0 smoke test: does SmolVLA train and evaluate end to end on LIBERO?
+# A pipeline check, not a result: 200 steps on 5 episodes, then 1 closed-loop episode.
+run_id: stage0_smoke_libero
+stage: 0
+seed: 1000
+
+dataset:
+  repo_id: lerobot/libero
+  revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+  episodes: [0, 1, 2, 3, 4]
+
+policy:
+  type: smolvla
+  load_vlm_weights: true      # SmolVLM2 backbone weights; the action expert starts from scratch
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 20
+  scheduler_decay_steps: 200
+
+train:
+  steps: 200
+  batch_size: 8
+  num_workers: 2
+  log_freq: 10
+  save_freq: 200
+  gpus: 1
+
+eval:
+  env:
+    type: libero
+    task: libero_object
+    task_ids: [0]
+  n_episodes: 1
+  batch_size: 1
+  use_async_envs: false
+  seed: 1000
