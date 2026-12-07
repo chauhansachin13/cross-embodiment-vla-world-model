@@ -3,7 +3,7 @@
 
 For each dataset this script
 - reads meta/info.json and the task list through LeRobot,
-- reads the non-image columns of every data file over HTTP range requests, so the 45.9 GB of
+- reads the non-image columns of every data file with HTTP range requests, so the 45.9 GB of
   images embedded in Meta-World's data files are never downloaded,
 - computes per-dimension action and state ranges over all frames and the distinct gripper values,
 - loads one real sample through LeRobotDataset and records every tensor's shape,
@@ -17,8 +17,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -38,24 +40,108 @@ EXTRA_COLUMNS = {"metaworld": ["observation.environment_state", "next.success"]}
 GRIPPER_DIM = {"libero": 6, "metaworld": 3}
 
 
+class RangeFile(io.RawIOBase):
+    """Read-only, seekable view of one remote file that downloads only the byte ranges asked for.
+
+    The Hub's /resolve/ address is asked once per file for the storage (CDN) address it redirects
+    to; every range request then goes to that address. This keeps the number of requests to the
+    Hub itself at one per file, well inside its rate limits for clients without a token.
+    """
+
+    def __init__(self, resolve_url: str, size: int, session: Any, attempts: int = 6) -> None:
+        super().__init__()
+        self.resolve_url, self._size, self.session, self.attempts = resolve_url, size, session, attempts
+        self.url: str | None = None
+        self.pos = 0
+        self.range_requests = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def size(self) -> int:
+        return self._size
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        base = {io.SEEK_SET: 0, io.SEEK_CUR: self.pos, io.SEEK_END: self._size}[whence]
+        self.pos = base + offset
+        return self.pos
+
+    def read(self, n: int | None = -1) -> bytes:
+        end = self._size if n is None or n < 0 else min(self._size, self.pos + n)
+        if end <= self.pos:
+            return b""
+        data = self._get(self.pos, end - 1)
+        self.pos = end
+        return data
+
+    def readinto(self, buffer: Any) -> int:
+        data = self.read(len(buffer))
+        buffer[: len(data)] = data
+        return len(data)
+
+    def _storage_url(self) -> str:
+        response = self.session.get(self.resolve_url, headers={"Range": "bytes=0-0"}, stream=True, timeout=60)
+        response.close()
+        if response.status_code not in (200, 206):
+            raise OSError(f"HTTP {response.status_code} while resolving {self.resolve_url}")
+        return response.url
+
+    def _get(self, start: int, end: int) -> bytes:
+        error: Exception | None = None
+        for attempt in range(self.attempts):
+            try:
+                if self.url is None:
+                    self.url = self._storage_url()
+                response = self.session.get(self.url, headers={"Range": f"bytes={start}-{end}"}, timeout=120)
+                if response.status_code == 206 and len(response.content) == end - start + 1:
+                    self.range_requests += 1
+                    return response.content
+                if response.status_code in (401, 403, 404, 410):
+                    self.url = None  # the signed storage address expired: ask the Hub again
+                raise OSError(f"HTTP {response.status_code} for bytes {start}-{end} of {self.resolve_url}")
+            except Exception as err:  # noqa: BLE001 - network errors and rate limits are retried
+                error = err
+                time.sleep(min(60, 5 * 2**attempt))
+        raise OSError(f"giving up on {self.resolve_url} after {self.attempts} attempts") from error
+
+
 def read_columns(repo_id: str, revision: str, columns: list[str], workers: int = 8) -> dict[str, np.ndarray]:
-    """Read some columns of every data file, fetching only the byte ranges of those columns."""
+    """Read some columns of every data file, downloading only the byte ranges of those columns."""
     import pyarrow as pa
     import pyarrow.parquet as pq
-    from huggingface_hub import HfFileSystem
+    import requests
+    from huggingface_hub import HfApi, hf_hub_url
 
-    fs = HfFileSystem()
-    files = sorted(fs.glob(f"datasets/{repo_id}@{revision}/data/*/*.parquet"))
+    entries = HfApi().list_repo_tree(repo_id, path_in_repo="data", recursive=True, repo_type="dataset", revision=revision)
+    files = sorted((e.path, e.size) for e in entries if e.path.endswith(".parquet"))
     if not files:
         raise RuntimeError(f"No data files found for {repo_id}@{revision}")
+    local = threading.local()
+    counts: list[int] = []
 
-    def read(path: str) -> pa.Table:
-        with fs.open(path, "rb", cache_type="none") as handle:
-            return pq.ParquetFile(handle).read(columns=columns)
+    def read(item: tuple[str, int]) -> pa.Table:
+        if not hasattr(local, "session"):
+            local.session = requests.Session()
+        path, size = item
+        url = hf_hub_url(repo_id, path, repo_type="dataset", revision=revision)
+        with RangeFile(url, size, local.session) as handle:
+            table = pq.ParquetFile(handle, pre_buffer=True).read(columns=columns)
+            counts.append(handle.range_requests)
+        return table
 
     with ThreadPoolExecutor(workers) as pool:
         table = pa.concat_tables(list(pool.map(read, files)))
-    out: dict[str, np.ndarray] = {"_files": np.asarray(len(files))}
+    out: dict[str, np.ndarray] = {
+        "_files": np.asarray(len(files)),
+        "_bytes_in_files": np.asarray(sum(size for _, size in files)),
+        "_range_requests": np.asarray(sum(counts)),
+    }
     for name in columns:
         array = table.column(name).combine_chunks()
         if pa.types.is_list(array.type) or pa.types.is_large_list(array.type) or pa.types.is_fixed_size_list(array.type):
@@ -186,6 +272,8 @@ def describe(name: str, repo_id: str, revision: str) -> dict[str, Any]:
         },
         "camera_keys": list(meta.camera_keys),
         "data_files_read": int(cols["_files"]),
+        "data_file_bytes": int(cols["_bytes_in_files"]),
+        "range_requests": int(cols["_range_requests"]),
         "frames_read": int(len(cols["index"])),
         "episodes_read": int(len(np.unique(cols["episode_index"]))),
         "action_stats": vector_stats(cols["action"]),

@@ -2,13 +2,13 @@
 """Copy the small log files of finished runs into results/logs/<stage>/, rebuild the results
 table from them and print a checksummed bundle of both.
 
-The bundle carries logs and the generated table from a Kaggle notebook to the repository unchanged:
+The bundle carries logs and the generated table from a Colab or Kaggle notebook to the repository unchanged:
 it is the base64 text of a .tar.gz plus the archive's SHA-256, checked again after decoding (see
-docs/kaggle.md). Checkpoints and full console logs stay in the notebook output; only the files
+docs/notebooks.md). Checkpoints and full console logs stay in the notebook output; only the files
 make_tables.py reads are copied.
 
 Usage:
-    python scripts/collect_logs.py --runs /kaggle/working/runs/stage0 --stage stage0 [--bundle]
+    python scripts/collect_logs.py --runs /content/runs/stage0 --stage stage0 [--bundle]
 """
 
 from __future__ import annotations
