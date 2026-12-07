@@ -37,7 +37,7 @@ ls /usr/share/glvnd/egl_vendor.d/ 2>/dev/null || echo "no EGL vendor directory"
 
 echo "== Python 3.12 environment (uv picks the PyTorch build that matches the GPU driver)"
 python3 -m pip install -q --upgrade uv
-uv venv --quiet --python 3.12 "$VENV"
+uv venv --quiet --clear --python 3.12 "$VENV"
 UV_TORCH_BACKEND=auto uv pip install --quiet --python "$VENV/bin/python" -r "$REPO_DIR/requirements.txt"
 uv pip install --quiet --python "$VENV/bin/python" --no-deps -e "$REPO_DIR"
 
