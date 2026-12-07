@@ -22,8 +22,9 @@ runs that depend on it.
 3. **Runtime → Run all**, and accept Colab's warning that the notebook was not written by Google.
 
 A free Colab session gives one T4 GPU and can stop early when the browser is idle or when usage
-limits are reached. Long training runs therefore save checkpoints, and `scripts/train.py --resume`
-continues a run from its last checkpoint.
+limits are reached, and its disk is wiped when it ends. From Stage 1, long training runs copy their
+checkpoints out of the session (Google Drive or the Hugging Face Hub), and `scripts/train.py --resume`
+continues a run from its last checkpoint in a new session.
 
 ## Kaggle (alternative)
 

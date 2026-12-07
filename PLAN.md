@@ -14,11 +14,11 @@ Simulation only. The goal is to finish Stages 0 to 3; Stage 4 is done if time al
 
 ## Stage 0: Setup (half a day to a day)
 
-- Install LeRobot pinned to one commit with the `smolvla` and `metaworld` extras (Mac and Linux) and `libero` (Linux only).
+- Install LeRobot pinned to one commit with the `smolvla`, `metaworld` and `libero` extras in a Python 3.12 environment on the notebook GPU (`scripts/setup_env.sh`).
 - Download both datasets and print their feature shapes.
 - Write CPU-only unit tests for the action and state mapping on a handful of real samples.
-- Smoke test: 200 training steps of SmolVLA on each dataset, then one evaluation episode per simulator (Meta-World on the Mac if rendering works, LIBERO on Kaggle).
-- **Done when** both smoke tests run end to end and the Kaggle notebook works.
+- Smoke test: 200 training steps of SmolVLA on each dataset, then one evaluation episode per simulator, all on a Colab T4 (`notebooks/stage0_smoke_test.ipynb`).
+- **Done when** both smoke tests run end to end in the notebook and their logs produce `results/stage0.md`.
 
 ## Stage 1: Baselines (2 to 3 days)
 
@@ -61,12 +61,14 @@ Simulation only. The goal is to finish Stages 0 to 3; Stage 4 is done if time al
 
 - Fine-tuning regime: action expert only (default) vs LoRA on the VLM (`use_peft`) vs full fine-tuning (`train_expert_only=false`, `freeze_vision_encoder=false`), memory permitting.
 - Action selection: execute 10, 25 or 50 of the 50 predicted actions before re-planning. This is evaluation-only, so no retraining is needed.
-- Feasibility notes: training throughput, peak memory and control rate on the Mac vs the Kaggle GPU.
+- Feasibility notes: training throughput, peak memory and control rate on the T4.
 
 ## Compute plan
 
-- **Mac (Apple Silicon, MPS):** development, unit tests, smoke tests and Meta-World runs.
-- **Kaggle (Linux, 2× T4 16 GB, about 30 GPU-hours a week, up to 12 hours per session):** all LIBERO training and evaluation. Each run should fit in one session; save checkpoints to the notebook output or the Hugging Face Hub.
+- **Mac:** editing code and committing only. No Python runs or datasets on the Mac, to keep its disk free.
+- **GitHub Actions:** the CPU-only unit tests and the check that every results table matches its logs, on every push.
+- **Google Colab (Linux, one T4 16 GB):** all training and evaluation, through the notebooks in `notebooks/` (see [docs/notebooks.md](docs/notebooks.md)). A free session can end early and its disk is wiped, so from Stage 1 long runs copy their checkpoints out of the session (Google Drive or the Hugging Face Hub) and `scripts/train.py --resume` continues them in a new session.
+- **Kaggle (Linux, 2× T4 16 GB, about 30 GPU-hours a week, up to 12 hours per session):** the same notebooks run there unchanged, as a second source of GPU time.
 - **If compute runs short:** use fewer steps, keep 10 Meta-World tasks and one LIBERO suite, and ask for department GPU time. Shrinking the setup is fine; unequal comparisons are not.
 
 ## First-pass run budget
