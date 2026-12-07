@@ -1,0 +1,93 @@
+{
+  "created_utc": "2026-12-07T16:47:16Z",
+  "MUJOCO_GL": "egl",
+  "packages": {
+    "lerobot": {
+      "version": "0.7.1",
+      "url": "https://github.com/huggingface/lerobot.git",
+      "commit": "56d1c5b1829bb3f06e719f1bd80441bb117de77d"
+    },
+    "mujoco": {
+      "version": "3.8.1"
+    },
+    "metaworld": {
+      "version": "3.0.0"
+    },
+    "hf-libero": {
+      "version": "0.1.5"
+    },
+    "robosuite": {
+      "version": "1.4.0"
+    }
+  },
+  "simulators": {
+    "libero": {
+      "suite": "libero_object",
+      "task_id": 0,
+      "task_description": "pick up the alphabet soup and place it in the basket",
+      "observation_after_steps": {
+        "observation.images.image": {
+          "shape": [
+            1,
+            360,
+            360,
+            3
+          ],
+          "dtype": "uint8",
+          "mean": 101.61216563786009
+        },
+        "observation.images.image2": {
+          "shape": [
+            1,
+            360,
+            360,
+            3
+          ],
+          "dtype": "uint8",
+          "mean": 99.7871450617284
+        },
+        "observation.state": {
+          "shape": [
+            1,
+            8
+          ],
+          "dtype": "float32",
+          "mean": 0.39278939366340637
+        }
+      },
+      "make_and_reset_s": 41.711190938949585,
+      "steps": 20,
+      "mean_step_s": 0.033622992038726804,
+      "ok": true
+    },
+    "metaworld": {
+      "suite": "assembly-v3",
+      "task_id": 0,
+      "task_description": "Pick up a nut and place it onto a peg",
+      "observation_after_steps": {
+        "observation.image": {
+          "shape": [
+            1,
+            480,
+            480,
+            3
+          ],
+          "dtype": "uint8",
+          "mean": 107.87539351851852
+        },
+        "observation.state": {
+          "shape": [
+            1,
+            4
+          ],
+          "dtype": "float32",
+          "mean": 0.44820618629455566
+        }
+      },
+      "make_and_reset_s": 1.9387767314910889,
+      "steps": 20,
+      "mean_step_s": 0.004556202888488769,
+      "ok": true
+    }
+  }
+}

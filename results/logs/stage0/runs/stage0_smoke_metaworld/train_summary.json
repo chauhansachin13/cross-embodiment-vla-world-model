@@ -1,0 +1,30 @@
+{
+  "run_id": "stage0_smoke_metaworld",
+  "finished_utc": "2026-12-07T17:19:32Z",
+  "exit_code": 0,
+  "wall_time_s": 273.32118225097656,
+  "sessions": [
+    {
+      "started_utc": "2026-12-07T17:14:59Z",
+      "first_step": 0,
+      "wall_time_s": 273.32118225097656,
+      "exit_code": 0,
+      "resumed": false
+    }
+  ],
+  "steps_requested": 200,
+  "log_freq": 10,
+  "dataset_num_frames": 437,
+  "dataset_num_episodes": 5,
+  "num_learnable_params": 99880992,
+  "num_total_params": 450046176,
+  "logged_points": 20,
+  "first_logged_step": 10,
+  "first_logged_loss": 1.249,
+  "last_logged_step": 200,
+  "last_logged_loss": 0.184,
+  "max_logged_mem_gb": 2.32,
+  "mean_logged_updt_s": 1.07815,
+  "mean_logged_step_s": 1.1777,
+  "checkpoint": "/content/runs/stage0/stage0_smoke_metaworld/lerobot/checkpoints/last/pretrained_model"
+}

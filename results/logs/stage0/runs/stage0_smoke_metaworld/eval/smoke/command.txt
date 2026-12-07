@@ -1,0 +1,1 @@
+/tmp/xvla-venv/bin/python -m lerobot.scripts.lerobot_eval --policy.path=/content/runs/stage0/stage0_smoke_metaworld/lerobot/checkpoints/last/pretrained_model --policy.device=cuda --env.type=metaworld --env.task=assembly-v3 --eval.n_episodes=1 --eval.batch_size=1 --eval.use_async_envs=false --seed=1000 --output_dir=/content/runs/stage0/stage0_smoke_metaworld/eval/smoke/lerobot

@@ -1,0 +1,1699 @@
+{
+  "created_utc": "2026-12-07T16:48:03Z",
+  "lerobot": {
+    "version": "0.7.1",
+    "url": "https://github.com/huggingface/lerobot.git",
+    "commit": "56d1c5b1829bb3f06e719f1bd80441bb117de77d"
+  },
+  "datasets": {
+    "libero": {
+      "repo_id": "lerobot/libero",
+      "revision": "a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4",
+      "robot_type": "panda",
+      "codebase_version": "v3.0",
+      "fps": 10.0,
+      "total_episodes": 1693,
+      "total_frames": 273465,
+      "total_tasks": 40,
+      "features": {
+        "observation.images.image": {
+          "dtype": "video",
+          "shape": [
+            256,
+            256,
+            3
+          ],
+          "names": [
+            "height",
+            "width",
+            "channel"
+          ]
+        },
+        "observation.images.image2": {
+          "dtype": "video",
+          "shape": [
+            256,
+            256,
+            3
+          ],
+          "names": [
+            "height",
+            "width",
+            "channel"
+          ]
+        },
+        "observation.state": {
+          "dtype": "float32",
+          "shape": [
+            8
+          ],
+          "names": [
+            "state"
+          ]
+        },
+        "action": {
+          "dtype": "float32",
+          "shape": [
+            7
+          ],
+          "names": [
+            "actions"
+          ]
+        },
+        "timestamp": {
+          "dtype": "float32",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "frame_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "episode_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "task_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        }
+      },
+      "camera_keys": [
+        "observation.images.image",
+        "observation.images.image2"
+      ],
+      "data_files_read": 377,
+      "data_file_bytes": 20264464,
+      "range_requests": 754,
+      "frames_read": 273465,
+      "episodes_read": 1693,
+      "action_stats": {
+        "min": [
+          -0.9375,
+          -0.9375,
+          -0.9375,
+          -0.2582142949104309,
+          -0.375,
+          -0.3675000071525574,
+          -1.0
+        ],
+        "max": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.3557142913341522,
+          0.375,
+          0.375,
+          1.0
+        ],
+        "mean": [
+          0.0627815651213653,
+          0.08684081061004909,
+          -0.09037305956292688,
+          0.0005407430027901323,
+          0.005643379534648268,
+          -0.00522909827704012,
+          -0.04964072184740278
+        ],
+        "std": [
+          0.3355237157078686,
+          0.3784469914406677,
+          0.4447285992444575,
+          0.03924354084933368,
+          0.06339296469692343,
+          0.077970278194061,
+          0.9987671393955503
+        ]
+      },
+      "state_stats": {
+        "min": [
+          -0.4828203022480011,
+          -0.3255046010017395,
+          0.008128180168569088,
+          0.35277295112609863,
+          -3.641430377960205,
+          -1.842738389968872,
+          -0.0013586411951109767,
+          -0.042040832340717316
+        ],
+        "max": [
+          0.21031762659549713,
+          0.39128610491752625,
+          1.3660105466842651,
+          3.6714255809783936,
+          3.560650587081909,
+          1.386339545249939,
+          0.04233968257904053,
+          0.0013633022317662835
+        ],
+        "mean": [
+          -0.04651878296410724,
+          0.034409066171901814,
+          0.7645525131792095,
+          2.9722095290211694,
+          -0.22046978718823135,
+          -0.12557940371042364,
+          0.026914252831829258,
+          -0.027190783688760725
+        ],
+        "std": [
+          0.10494395469120894,
+          0.15176619455037335,
+          0.37851671516755425,
+          0.3442734256932138,
+          0.9069468528665442,
+          0.3253919023988118,
+          0.01417590372954972,
+          0.014058894243853348
+        ]
+      },
+      "gripper_action": {
+        "dim": 6,
+        "distinct_values": 2,
+        "values": [
+          -1.0,
+          1.0
+        ],
+        "fraction_positive": 0.4751796390762986
+      },
+      "tasks": [
+        {
+          "task_index": 0,
+          "task": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+          "episodes": 38,
+          "frames": 9807,
+          "first_episode": 0,
+          "last_episode": 367
+        },
+        {
+          "task_index": 1,
+          "task": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+          "episodes": 36,
+          "frames": 9020,
+          "first_episode": 1,
+          "last_episode": 369
+        },
+        {
+          "task_index": 2,
+          "task": "put the yellow and white mug in the microwave and close it",
+          "episodes": 34,
+          "frames": 9990,
+          "first_episode": 2,
+          "last_episode": 365
+        },
+        {
+          "task_index": 3,
+          "task": "turn on the stove and put the moka pot on it",
+          "episodes": 41,
+          "frames": 10866,
+          "first_episode": 6,
+          "last_episode": 361
+        },
+        {
+          "task_index": 4,
+          "task": "put both the alphabet soup and the cream cheese box in the basket",
+          "episodes": 43,
+          "frames": 11494,
+          "first_episode": 7,
+          "last_episode": 373
+        },
+        {
+          "task_index": 5,
+          "task": "put both the alphabet soup and the tomato sauce in the basket",
+          "episodes": 33,
+          "frames": 9571,
+          "first_episode": 8,
+          "last_episode": 363
+        },
+        {
+          "task_index": 6,
+          "task": "put both moka pots on the stove",
+          "episodes": 29,
+          "frames": 11808,
+          "first_episode": 10,
+          "last_episode": 376
+        },
+        {
+          "task_index": 7,
+          "task": "put both the cream cheese box and the butter in the basket",
+          "episodes": 49,
+          "frames": 12702,
+          "first_episode": 12,
+          "last_episode": 378
+        },
+        {
+          "task_index": 8,
+          "task": "put the black bowl in the bottom drawer of the cabinet and close it",
+          "episodes": 35,
+          "frames": 8577,
+          "first_episode": 14,
+          "last_episode": 377
+        },
+        {
+          "task_index": 9,
+          "task": "pick up the book and place it in the back compartment of the caddy",
+          "episodes": 41,
+          "frames": 7634,
+          "first_episode": 27,
+          "last_episode": 374
+        },
+        {
+          "task_index": 10,
+          "task": "put the bowl on the plate",
+          "episodes": 49,
+          "frames": 4563,
+          "first_episode": 379,
+          "last_episode": 806
+        },
+        {
+          "task_index": 11,
+          "task": "put the wine bottle on the rack",
+          "episodes": 36,
+          "frames": 6224,
+          "first_episode": 380,
+          "last_episode": 798
+        },
+        {
+          "task_index": 12,
+          "task": "open the top drawer and put the bowl inside",
+          "episodes": 36,
+          "frames": 7157,
+          "first_episode": 382,
+          "last_episode": 790
+        },
+        {
+          "task_index": 13,
+          "task": "put the cream cheese in the bowl",
+          "episodes": 40,
+          "frames": 4203,
+          "first_episode": 384,
+          "last_episode": 797
+        },
+        {
+          "task_index": 14,
+          "task": "put the wine bottle on top of the cabinet",
+          "episodes": 47,
+          "frames": 5004,
+          "first_episode": 385,
+          "last_episode": 795
+        },
+        {
+          "task_index": 15,
+          "task": "push the plate to the front of the stove",
+          "episodes": 33,
+          "frames": 4990,
+          "first_episode": 386,
+          "last_episode": 781
+        },
+        {
+          "task_index": 16,
+          "task": "turn on the stove",
+          "episodes": 50,
+          "frames": 4454,
+          "first_episode": 388,
+          "last_episode": 800
+        },
+        {
+          "task_index": 17,
+          "task": "put the bowl on the stove",
+          "episodes": 48,
+          "frames": 4854,
+          "first_episode": 392,
+          "last_episode": 805
+        },
+        {
+          "task_index": 18,
+          "task": "put the bowl on top of the cabinet",
+          "episodes": 46,
+          "frames": 4574,
+          "first_episode": 398,
+          "last_episode": 794
+        },
+        {
+          "task_index": 19,
+          "task": "open the middle drawer of the cabinet",
+          "episodes": 43,
+          "frames": 6019,
+          "first_episode": 399,
+          "last_episode": 802
+        },
+        {
+          "task_index": 20,
+          "task": "pick up the orange juice and place it in the basket",
+          "episodes": 45,
+          "frames": 6291,
+          "first_episode": 807,
+          "last_episode": 1227
+        },
+        {
+          "task_index": 21,
+          "task": "pick up the ketchup and place it in the basket",
+          "episodes": 45,
+          "frames": 6919,
+          "first_episode": 808,
+          "last_episode": 1260
+        },
+        {
+          "task_index": 22,
+          "task": "pick up the cream cheese and place it in the basket",
+          "episodes": 45,
+          "frames": 6378,
+          "first_episode": 810,
+          "last_episode": 1256
+        },
+        {
+          "task_index": 23,
+          "task": "pick up the bbq sauce and place it in the basket",
+          "episodes": 46,
+          "frames": 6723,
+          "first_episode": 811,
+          "last_episode": 1258
+        },
+        {
+          "task_index": 24,
+          "task": "pick up the alphabet soup and place it in the basket",
+          "episodes": 44,
+          "frames": 6867,
+          "first_episode": 813,
+          "last_episode": 1245
+        },
+        {
+          "task_index": 25,
+          "task": "pick up the milk and place it in the basket",
+          "episodes": 45,
+          "frames": 6443,
+          "first_episode": 814,
+          "last_episode": 1248
+        },
+        {
+          "task_index": 26,
+          "task": "pick up the salad dressing and place it in the basket",
+          "episodes": 47,
+          "frames": 6200,
+          "first_episode": 816,
+          "last_episode": 1252
+        },
+        {
+          "task_index": 27,
+          "task": "pick up the butter and place it in the basket",
+          "episodes": 45,
+          "frames": 7102,
+          "first_episode": 819,
+          "last_episode": 1238
+        },
+        {
+          "task_index": 28,
+          "task": "pick up the tomato sauce and place it in the basket",
+          "episodes": 42,
+          "frames": 6097,
+          "first_episode": 821,
+          "last_episode": 1257
+        },
+        {
+          "task_index": 29,
+          "task": "pick up the chocolate pudding and place it in the basket",
+          "episodes": 50,
+          "frames": 7964,
+          "first_episode": 823,
+          "last_episode": 1259
+        },
+        {
+          "task_index": 30,
+          "task": "pick up the black bowl next to the cookie box and place it on the plate",
+          "episodes": 46,
+          "frames": 5775,
+          "first_episode": 1261,
+          "last_episode": 1666
+        },
+        {
+          "task_index": 31,
+          "task": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+          "episodes": 42,
+          "frames": 6257,
+          "first_episode": 1262,
+          "last_episode": 1687
+        },
+        {
+          "task_index": 32,
+          "task": "pick up the black bowl on the ramekin and place it on the plate",
+          "episodes": 39,
+          "frames": 4472,
+          "first_episode": 1264,
+          "last_episode": 1692
+        },
+        {
+          "task_index": 33,
+          "task": "pick up the black bowl on the stove and place it on the plate",
+          "episodes": 35,
+          "frames": 4747,
+          "first_episode": 1267,
+          "last_episode": 1691
+        },
+        {
+          "task_index": 34,
+          "task": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "episodes": 45,
+          "frames": 4487,
+          "first_episode": 1272,
+          "last_episode": 1679
+        },
+        {
+          "task_index": 35,
+          "task": "pick up the black bowl on the cookie box and place it on the plate",
+          "episodes": 43,
+          "frames": 4287,
+          "first_episode": 1278,
+          "last_episode": 1670
+        },
+        {
+          "task_index": 36,
+          "task": "pick up the black bowl next to the plate and place it on the plate",
+          "episodes": 47,
+          "frames": 5570,
+          "first_episode": 1280,
+          "last_episode": 1678
+        },
+        {
+          "task_index": 37,
+          "task": "pick up the black bowl next to the ramekin and place it on the plate",
+          "episodes": 45,
+          "frames": 5940,
+          "first_episode": 1281,
+          "last_episode": 1688
+        },
+        {
+          "task_index": 38,
+          "task": "pick up the black bowl from table center and place it on the plate",
+          "episodes": 46,
+          "frames": 5343,
+          "first_episode": 1283,
+          "last_episode": 1686
+        },
+        {
+          "task_index": 39,
+          "task": "pick up the black bowl on the wooden cabinet and place it on the plate",
+          "episodes": 44,
+          "frames": 6092,
+          "first_episode": 1290,
+          "last_episode": 1690
+        }
+      ],
+      "fixture_check": {
+        "rows_checked": 5,
+        "max_abs_diff_action": 0.0,
+        "max_abs_diff_state": 0.0
+      },
+      "sample": {
+        "video_backend": "torchcodec",
+        "episode_index": 0,
+        "frame_index": 0,
+        "task": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+        "tensors": {
+          "observation.state": {
+            "shape": [
+              8
+            ],
+            "dtype": "torch.float32"
+          },
+          "action": {
+            "shape": [
+              7
+            ],
+            "dtype": "torch.float32"
+          },
+          "timestamp": {
+            "shape": [],
+            "dtype": "torch.float32"
+          },
+          "frame_index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "episode_index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "task_index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "observation.images.image": {
+            "shape": [
+              3,
+              256,
+              256
+            ],
+            "dtype": "torch.float32"
+          },
+          "observation.images.image2": {
+            "shape": [
+              3,
+              256,
+              256
+            ],
+            "dtype": "torch.float32"
+          }
+        }
+      },
+      "seconds": 34.26765418052673
+    },
+    "metaworld": {
+      "repo_id": "lerobot/metaworld_mt50",
+      "revision": "b46a1c185a2368660650a82ac5a5083a56722f48",
+      "robot_type": "metaworld",
+      "codebase_version": "v3.0",
+      "fps": 80,
+      "total_episodes": 2500,
+      "total_frames": 204806,
+      "total_tasks": 50,
+      "features": {
+        "observation.state": {
+          "dtype": "float32",
+          "shape": [
+            4
+          ],
+          "names": {
+            "axes": null
+          }
+        },
+        "action": {
+          "dtype": "float32",
+          "shape": [
+            4
+          ],
+          "names": {
+            "axes": [
+              "x",
+              "y",
+              "z",
+              "gripper"
+            ]
+          }
+        },
+        "next.reward": {
+          "dtype": "float32",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "next.success": {
+          "dtype": "bool",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "observation.environment_state": {
+          "dtype": "float32",
+          "shape": [
+            39
+          ],
+          "names": [
+            "keypoints"
+          ]
+        },
+        "observation.image": {
+          "dtype": "image",
+          "shape": [
+            3,
+            480,
+            480
+          ],
+          "names": [
+            "channels",
+            "height",
+            "width"
+          ]
+        },
+        "task_id": {
+          "dtype": "int16",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "timestamp": {
+          "dtype": "float32",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "frame_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "episode_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "task_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        }
+      },
+      "camera_keys": [
+        "observation.image"
+      ],
+      "data_files_read": 492,
+      "data_file_bytes": 45861891610,
+      "range_requests": 1476,
+      "frames_read": 204806,
+      "episodes_read": 2500,
+      "action_stats": {
+        "min": [
+          -11.47459888458252,
+          -14.927048683166504,
+          -17.279014587402344,
+          -1.0
+        ],
+        "max": [
+          19.455713272094727,
+          12.468914985656738,
+          24.625469207763672,
+          1.0
+        ],
+        "mean": [
+          0.2547329081935129,
+          0.5096982094183621,
+          -0.12689980056595618,
+          0.37601388794168394
+        ],
+        "std": [
+          2.026134546056281,
+          2.0074993425737477,
+          3.38819434826056,
+          0.7099483128914221
+        ]
+      },
+      "state_stats": {
+        "min": [
+          -0.5055355429649353,
+          0.3866003155708313,
+          0.043383073061704636,
+          0.2562655508518219
+        ],
+        "max": [
+          0.4868811070919037,
+          0.9038298726081848,
+          0.5081701874732971,
+          1.0
+        ],
+        "mean": [
+          0.013982255179904798,
+          0.6404043831424555,
+          0.16219911968781275,
+          0.6139075606103899
+        ],
+        "std": [
+          0.11223709930192316,
+          0.1032641772947788,
+          0.08734315252540678,
+          0.2997685383179746
+        ]
+      },
+      "gripper_action": {
+        "dim": 3,
+        "distinct_values": 10,
+        "values": [
+          -1.0,
+          0.0,
+          0.10000000149011612,
+          0.5,
+          0.6000000238418579,
+          0.6499999761581421,
+          0.699999988079071,
+          0.800000011920929,
+          0.8999999761581421,
+          1.0
+        ],
+        "fraction_positive": 0.6985732839858207
+      },
+      "tasks": [
+        {
+          "task_index": 0,
+          "task": "Pick up a nut and place it onto a peg",
+          "episodes": 50,
+          "frames": 4469,
+          "first_episode": 0,
+          "last_episode": 49
+        },
+        {
+          "task_index": 1,
+          "task": "Dunk the basketball into the basket",
+          "episodes": 50,
+          "frames": 5495,
+          "first_episode": 50,
+          "last_episode": 99
+        },
+        {
+          "task_index": 2,
+          "task": "Grasp the puck from one bin and place it into another bin",
+          "episodes": 50,
+          "frames": 6012,
+          "first_episode": 100,
+          "last_episode": 149
+        },
+        {
+          "task_index": 3,
+          "task": "Grasp the cover and close the box with it",
+          "episodes": 50,
+          "frames": 8511,
+          "first_episode": 150,
+          "last_episode": 199
+        },
+        {
+          "task_index": 4,
+          "task": "Press a button from the top",
+          "episodes": 50,
+          "frames": 3295,
+          "first_episode": 200,
+          "last_episode": 249
+        },
+        {
+          "task_index": 5,
+          "task": "Bypass a wall and press a button from the top",
+          "episodes": 50,
+          "frames": 2908,
+          "first_episode": 250,
+          "last_episode": 299
+        },
+        {
+          "task_index": 6,
+          "task": "Press a button",
+          "episodes": 50,
+          "frames": 3110,
+          "first_episode": 300,
+          "last_episode": 349
+        },
+        {
+          "task_index": 7,
+          "task": "Bypass a wall and press a button",
+          "episodes": 50,
+          "frames": 3690,
+          "first_episode": 350,
+          "last_episode": 399
+        },
+        {
+          "task_index": 8,
+          "task": "Push a button on the coffee machine",
+          "episodes": 50,
+          "frames": 1812,
+          "first_episode": 400,
+          "last_episode": 449
+        },
+        {
+          "task_index": 9,
+          "task": "Pull a mug from a coffee machine",
+          "episodes": 50,
+          "frames": 3965,
+          "first_episode": 450,
+          "last_episode": 499
+        },
+        {
+          "task_index": 10,
+          "task": "Push a mug under a coffee machine",
+          "episodes": 50,
+          "frames": 2747,
+          "first_episode": 500,
+          "last_episode": 549
+        },
+        {
+          "task_index": 11,
+          "task": "Rotate a dial 180 degrees",
+          "episodes": 50,
+          "frames": 3592,
+          "first_episode": 550,
+          "last_episode": 599
+        },
+        {
+          "task_index": 12,
+          "task": "Pick a nut out of a peg",
+          "episodes": 50,
+          "frames": 6736,
+          "first_episode": 600,
+          "last_episode": 649
+        },
+        {
+          "task_index": 13,
+          "task": "Close a door with a revolving joint",
+          "episodes": 50,
+          "frames": 3136,
+          "first_episode": 650,
+          "last_episode": 699
+        },
+        {
+          "task_index": 14,
+          "task": "Lock the door by rotating the lock clockwise",
+          "episodes": 50,
+          "frames": 4139,
+          "first_episode": 700,
+          "last_episode": 749
+        },
+        {
+          "task_index": 15,
+          "task": "Open a door with a revolving joint",
+          "episodes": 50,
+          "frames": 4988,
+          "first_episode": 750,
+          "last_episode": 799
+        },
+        {
+          "task_index": 16,
+          "task": "Unlock the door by rotating the lock counter-clockwise",
+          "episodes": 50,
+          "frames": 2116,
+          "first_episode": 800,
+          "last_episode": 849
+        },
+        {
+          "task_index": 17,
+          "task": "Insert the gripper into a hole",
+          "episodes": 50,
+          "frames": 3030,
+          "first_episode": 850,
+          "last_episode": 899
+        },
+        {
+          "task_index": 18,
+          "task": "Push and close a drawer",
+          "episodes": 50,
+          "frames": 3923,
+          "first_episode": 900,
+          "last_episode": 949
+        },
+        {
+          "task_index": 19,
+          "task": "Open a drawer",
+          "episodes": 50,
+          "frames": 4443,
+          "first_episode": 950,
+          "last_episode": 999
+        },
+        {
+          "task_index": 20,
+          "task": "Rotate the faucet counter-clockwise",
+          "episodes": 50,
+          "frames": 2956,
+          "first_episode": 1000,
+          "last_episode": 1049
+        },
+        {
+          "task_index": 21,
+          "task": "Rotate the faucet clockwise",
+          "episodes": 50,
+          "frames": 3264,
+          "first_episode": 1050,
+          "last_episode": 1099
+        },
+        {
+          "task_index": 22,
+          "task": "Hammer a screw on the wall",
+          "episodes": 50,
+          "frames": 3265,
+          "first_episode": 1100,
+          "last_episode": 1149
+        },
+        {
+          "task_index": 23,
+          "task": "Press a handle down sideways",
+          "episodes": 50,
+          "frames": 2059,
+          "first_episode": 1150,
+          "last_episode": 1199
+        },
+        {
+          "task_index": 24,
+          "task": "Press a handle down",
+          "episodes": 50,
+          "frames": 1485,
+          "first_episode": 1200,
+          "last_episode": 1249
+        },
+        {
+          "task_index": 25,
+          "task": "Pull a handle up sideways",
+          "episodes": 50,
+          "frames": 3999,
+          "first_episode": 1250,
+          "last_episode": 1299
+        },
+        {
+          "task_index": 26,
+          "task": "Pull a handle up",
+          "episodes": 50,
+          "frames": 6134,
+          "first_episode": 1300,
+          "last_episode": 1349
+        },
+        {
+          "task_index": 27,
+          "task": "Pull a lever down 90 degrees",
+          "episodes": 50,
+          "frames": 3901,
+          "first_episode": 1350,
+          "last_episode": 1399
+        },
+        {
+          "task_index": 28,
+          "task": "Pick a puck, bypass a wall and place the puck",
+          "episodes": 50,
+          "frames": 4132,
+          "first_episode": 1400,
+          "last_episode": 1449
+        },
+        {
+          "task_index": 29,
+          "task": "Pick up a puck from a hole",
+          "episodes": 50,
+          "frames": 5869,
+          "first_episode": 1450,
+          "last_episode": 1499
+        },
+        {
+          "task_index": 30,
+          "task": "Pick and place a puck to a goal",
+          "episodes": 50,
+          "frames": 2656,
+          "first_episode": 1500,
+          "last_episode": 1549
+        },
+        {
+          "task_index": 31,
+          "task": "Slide a plate into a cabinet",
+          "episodes": 50,
+          "frames": 2555,
+          "first_episode": 1550,
+          "last_episode": 1599
+        },
+        {
+          "task_index": 32,
+          "task": "Slide a plate into a cabinet sideways",
+          "episodes": 50,
+          "frames": 2384,
+          "first_episode": 1600,
+          "last_episode": 1649
+        },
+        {
+          "task_index": 33,
+          "task": "Get a plate from the cabinet",
+          "episodes": 50,
+          "frames": 3260,
+          "first_episode": 1650,
+          "last_episode": 1699
+        },
+        {
+          "task_index": 34,
+          "task": "Get a plate from the cabinet sideways",
+          "episodes": 50,
+          "frames": 2289,
+          "first_episode": 1700,
+          "last_episode": 1749
+        },
+        {
+          "task_index": 35,
+          "task": "Insert a peg sideways",
+          "episodes": 50,
+          "frames": 8332,
+          "first_episode": 1750,
+          "last_episode": 1799
+        },
+        {
+          "task_index": 36,
+          "task": "Unplug a peg sideways",
+          "episodes": 50,
+          "frames": 6338,
+          "first_episode": 1800,
+          "last_episode": 1849
+        },
+        {
+          "task_index": 37,
+          "task": "Kick a soccer into the goal",
+          "episodes": 50,
+          "frames": 5308,
+          "first_episode": 1850,
+          "last_episode": 1899
+        },
+        {
+          "task_index": 38,
+          "task": "Grasp a stick and push a box using the stick",
+          "episodes": 50,
+          "frames": 3766,
+          "first_episode": 1900,
+          "last_episode": 1949
+        },
+        {
+          "task_index": 39,
+          "task": "Grasp a stick and pull a box with the stick",
+          "episodes": 50,
+          "frames": 5469,
+          "first_episode": 1950,
+          "last_episode": 1999
+        },
+        {
+          "task_index": 40,
+          "task": "Push the puck to a goal",
+          "episodes": 50,
+          "frames": 3521,
+          "first_episode": 2000,
+          "last_episode": 2049
+        },
+        {
+          "task_index": 41,
+          "task": "Bypass a wall and push a puck to a goal",
+          "episodes": 50,
+          "frames": 4047,
+          "first_episode": 2050,
+          "last_episode": 2099
+        },
+        {
+          "task_index": 42,
+          "task": "Reach a goal position",
+          "episodes": 50,
+          "frames": 2351,
+          "first_episode": 2150,
+          "last_episode": 2199
+        },
+        {
+          "task_index": 43,
+          "task": "Bypass a wall and reach a goal",
+          "episodes": 50,
+          "frames": 2316,
+          "first_episode": 2200,
+          "last_episode": 2249
+        },
+        {
+          "task_index": 44,
+          "task": "Pick and place a puck onto a shelf",
+          "episodes": 50,
+          "frames": 4925,
+          "first_episode": 2250,
+          "last_episode": 2299
+        },
+        {
+          "task_index": 45,
+          "task": "Sweep a puck into a hole",
+          "episodes": 50,
+          "frames": 4440,
+          "first_episode": 2300,
+          "last_episode": 2349
+        },
+        {
+          "task_index": 46,
+          "task": "Sweep a puck off the table",
+          "episodes": 50,
+          "frames": 4378,
+          "first_episode": 2350,
+          "last_episode": 2399
+        },
+        {
+          "task_index": 47,
+          "task": "Push and open a window",
+          "episodes": 50,
+          "frames": 4358,
+          "first_episode": 2400,
+          "last_episode": 2449
+        },
+        {
+          "task_index": 48,
+          "task": "Push and close a window",
+          "episodes": 50,
+          "frames": 4044,
+          "first_episode": 2450,
+          "last_episode": 2499
+        },
+        {
+          "task_index": 49,
+          "task": "Push the puck back toward the robot to the goal",
+          "episodes": 50,
+          "frames": 8888,
+          "first_episode": 2100,
+          "last_episode": 2149
+        }
+      ],
+      "fixture_check": {
+        "rows_checked": 4,
+        "max_abs_diff_action": 0.0,
+        "max_abs_diff_state": 0.0
+      },
+      "sample": {
+        "video_backend": "torchcodec",
+        "episode_index": 0,
+        "frame_index": 0,
+        "task": "Pick up a nut and place it onto a peg",
+        "tensors": {
+          "observation.state": {
+            "shape": [
+              4
+            ],
+            "dtype": "torch.float32"
+          },
+          "action": {
+            "shape": [
+              4
+            ],
+            "dtype": "torch.float32"
+          },
+          "next.reward": {
+            "shape": [],
+            "dtype": "torch.float32"
+          },
+          "next.success": {
+            "shape": [],
+            "dtype": "torch.bool"
+          },
+          "observation.environment_state": {
+            "shape": [
+              39
+            ],
+            "dtype": "torch.float32"
+          },
+          "observation.image": {
+            "shape": [
+              3,
+              480,
+              480
+            ],
+            "dtype": "torch.float32"
+          },
+          "task_id": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "timestamp": {
+            "shape": [],
+            "dtype": "torch.float32"
+          },
+          "frame_index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "episode_index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          },
+          "task_index": {
+            "shape": [],
+            "dtype": "torch.int64"
+          }
+        }
+      },
+      "initial_state_diversity": [
+        {
+          "task_index": 0,
+          "task": "Pick up a nut and place it onto a peg",
+          "episodes": 50,
+          "distinct_initial_object_positions": 1,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 1,
+          "task": "Dunk the basketball into the basket",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 38,
+          "episodes_with_success": 48
+        },
+        {
+          "task_index": 2,
+          "task": "Grasp the puck from one bin and place it into another bin",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 1,
+          "distinct_initial_hand_positions": 2,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 3,
+          "task": "Grasp the cover and close the box with it",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 45,
+          "episodes_with_success": 43
+        },
+        {
+          "task_index": 4,
+          "task": "Press a button from the top",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 24,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 5,
+          "task": "Bypass a wall and press a button from the top",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 20,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 6,
+          "task": "Press a button",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 22,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 7,
+          "task": "Bypass a wall and press a button",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 49
+        },
+        {
+          "task_index": 8,
+          "task": "Push a button on the coffee machine",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 9,
+          "task": "Pull a mug from a coffee machine",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 10,
+          "task": "Push a mug under a coffee machine",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 11,
+          "task": "Rotate a dial 180 degrees",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 43,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 12,
+          "task": "Pick a nut out of a peg",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 40,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 13,
+          "task": "Close a door with a revolving joint",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 18,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 14,
+          "task": "Lock the door by rotating the lock clockwise",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 29,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 15,
+          "task": "Open a door with a revolving joint",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 48
+        },
+        {
+          "task_index": 16,
+          "task": "Unlock the door by rotating the lock counter-clockwise",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 17,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 17,
+          "task": "Insert the gripper into a hole",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 18,
+          "task": "Push and close a drawer",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 5,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 19,
+          "task": "Open a drawer",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 20,
+          "task": "Rotate the faucet counter-clockwise",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 20,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 21,
+          "task": "Rotate the faucet clockwise",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 25,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 22,
+          "task": "Hammer a screw on the wall",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 1,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 23,
+          "task": "Press a handle down sideways",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 10,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 24,
+          "task": "Press a handle down",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 25,
+          "task": "Pull a handle up sideways",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 14,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 26,
+          "task": "Pull a handle up",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 27,
+          "task": "Pull a lever down 90 degrees",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 11,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 28,
+          "task": "Pick a puck, bypass a wall and place the puck",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 29,
+          "task": "Pick up a puck from a hole",
+          "episodes": 50,
+          "distinct_initial_object_positions": 1,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 30,
+          "task": "Pick and place a puck to a goal",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 31,
+          "task": "Slide a plate into a cabinet",
+          "episodes": 50,
+          "distinct_initial_object_positions": 1,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 32,
+          "task": "Slide a plate into a cabinet sideways",
+          "episodes": 50,
+          "distinct_initial_object_positions": 1,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 33,
+          "task": "Get a plate from the cabinet",
+          "episodes": 50,
+          "distinct_initial_object_positions": 1,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 34,
+          "task": "Get a plate from the cabinet sideways",
+          "episodes": 50,
+          "distinct_initial_object_positions": 1,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 35,
+          "task": "Insert a peg sideways",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 25,
+          "episodes_with_success": 42
+        },
+        {
+          "task_index": 36,
+          "task": "Unplug a peg sideways",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 12,
+          "episodes_with_success": 49
+        },
+        {
+          "task_index": 37,
+          "task": "Kick a soccer into the goal",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 38,
+          "episodes_with_success": 46
+        },
+        {
+          "task_index": 38,
+          "task": "Grasp a stick and push a box using the stick",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 39,
+          "task": "Grasp a stick and pull a box with the stick",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 40,
+          "episodes_with_success": 48
+        },
+        {
+          "task_index": 40,
+          "task": "Push the puck to a goal",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 49
+        },
+        {
+          "task_index": 41,
+          "task": "Bypass a wall and push a puck to a goal",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 42,
+          "task": "Reach a goal position",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 43,
+          "task": "Bypass a wall and reach a goal",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 44,
+          "task": "Pick and place a puck onto a shelf",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 35,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 45,
+          "task": "Sweep a puck into a hole",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 1,
+          "distinct_initial_hand_positions": 38,
+          "episodes_with_success": 46
+        },
+        {
+          "task_index": 46,
+          "task": "Sweep a puck off the table",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 40,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 47,
+          "task": "Push and open a window",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 18,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 48,
+          "task": "Push and close a window",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 1,
+          "episodes_with_success": 50
+        },
+        {
+          "task_index": 49,
+          "task": "Push the puck back toward the robot to the goal",
+          "episodes": 50,
+          "distinct_initial_object_positions": 50,
+          "distinct_goal_positions": 50,
+          "distinct_initial_hand_positions": 50,
+          "episodes_with_success": 47
+        }
+      ],
+      "seconds": 67.46044898033142
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "run_id": "stage0_smoke_metaworld",
+  "stage": 0,
+  "created_utc": "2026-12-07T17:14:58Z",
+  "seed": 1000,
+  "config": {
+    "run_id": "stage0_smoke_metaworld",
+    "stage": 0,
+    "seed": 1000,
+    "dataset": {
+      "repo_id": "lerobot/metaworld_mt50",
+      "revision": "b46a1c185a2368660650a82ac5a5083a56722f48",
+      "episodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "video_backend": "torchcodec"
+    },
+    "policy": {
+      "type": "smolvla",
+      "load_vlm_weights": true,
+      "push_to_hub": false,
+      "device": "cuda",
+      "scheduler_warmup_steps": 20,
+      "scheduler_decay_steps": 200,
+      "input_features": {
+        "observation.image": {
+          "type": "VISUAL",
+          "shape": [
+            3,
+            480,
+            480
+          ]
+        },
+        "observation.state": {
+          "type": "STATE",
+          "shape": [
+            4
+          ]
+        }
+      }
+    },
+    "train": {
+      "steps": 200,
+      "batch_size": 8,
+      "num_workers": 2,
+      "log_freq": 10,
+      "save_freq": 200,
+      "gpus": 1
+    },
+    "eval": {
+      "env": {
+        "type": "metaworld",
+        "task": "assembly-v3"
+      },
+      "n_episodes": 1,
+      "batch_size": 1,
+      "use_async_envs": false,
+      "seed": 1000
+    }
+  },
+  "datasets": [
+    {
+      "repo_id": "lerobot/metaworld_mt50",
+      "revision": "b46a1c185a2368660650a82ac5a5083a56722f48",
+      "episodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "git": {
+    "commit": "669f3dfe8b8f0d9ef649b87bfa89636585b5613d",
+    "branch": "main",
+    "dirty": false
+  },
+  "packages": {
+    "lerobot": {
+      "version": "0.7.1",
+      "url": "https://github.com/huggingface/lerobot.git",
+      "commit": "56d1c5b1829bb3f06e719f1bd80441bb117de77d"
+    },
+    "torch": {
+      "version": "2.15.0+cu132"
+    },
+    "torchvision": {
+      "version": "0.29.2+cu132"
+    },
+    "transformers": {
+      "version": "5.22.2"
+    },
+    "accelerate": {
+      "version": "1.16.0"
+    },
+    "metaworld": {
+      "version": "3.0.0"
+    },
+    "hf-libero": {
+      "version": "0.1.5"
+    }
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 2,
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpus": [
+      "Tesla T4"
+    ],
+    "mps_available": false
+  },
+  "config_file": "configs/stage0/smoke_metaworld.yaml",
+  "overrides": [],
+  "lerobot_args": [
+    "--dataset.repo_id=lerobot/metaworld_mt50",
+    "--dataset.revision=b46a1c185a2368660650a82ac5a5083a56722f48",
+    "--dataset.episodes=[0,1,2,3,4]",
+    "--dataset.video_backend=torchcodec",
+    "--policy.type=smolvla",
+    "--policy.load_vlm_weights=true",
+    "--policy.push_to_hub=false",
+    "--policy.device=cuda",
+    "--policy.scheduler_warmup_steps=20",
+    "--policy.scheduler_decay_steps=200",
+    "--policy.input_features={\"observation.image\":{\"type\":\"VISUAL\",\"shape\":[3,480,480]},\"observation.state\":{\"type\":\"STATE\",\"shape\":[4]}}",
+    "--steps=200",
+    "--batch_size=8",
+    "--num_workers=2",
+    "--log_freq=10",
+    "--save_freq=200",
+    "--seed=1000",
+    "--output_dir=/content/runs/stage0/stage0_smoke_metaworld/lerobot",
+    "--job_name=stage0_smoke_metaworld"
+  ]
+}

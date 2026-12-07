@@ -1,0 +1,70 @@
+{
+  "run_id": "stage0_smoke_metaworld",
+  "eval_name": "smoke",
+  "started_utc": "2026-12-07T17:19:33Z",
+  "exit_code": 0,
+  "wall_time_s": 41.59492301940918,
+  "checkpoint": "last",
+  "checkpoint_step": 200,
+  "env": {
+    "type": "metaworld",
+    "task": "assembly-v3"
+  },
+  "n_episodes_per_task": 1,
+  "seed": 1000,
+  "policy_overrides": {},
+  "overall": {
+    "n_success": 0,
+    "n_episodes": 1,
+    "pc_success": 0.0,
+    "pc_success_ci95": [
+      0.0,
+      79.34506856227625
+    ],
+    "avg_sum_reward": 190.5633087158203,
+    "eval_s": 17.95954418182373
+  },
+  "per_task": [
+    {
+      "task_group": "assembly-v3",
+      "task_id": 0,
+      "n_success": 0,
+      "n_episodes": 1,
+      "pc_success": 0.0
+    }
+  ],
+  "git": {
+    "commit": "669f3dfe8b8f0d9ef649b87bfa89636585b5613d",
+    "branch": "main",
+    "dirty": false
+  },
+  "packages": {
+    "lerobot": {
+      "version": "0.7.1",
+      "url": "https://github.com/huggingface/lerobot.git",
+      "commit": "56d1c5b1829bb3f06e719f1bd80441bb117de77d"
+    },
+    "torch": {
+      "version": "2.15.0+cu132"
+    },
+    "metaworld": {
+      "version": "3.0.0"
+    },
+    "hf-libero": {
+      "version": "0.1.5"
+    }
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 2,
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpus": [
+      "Tesla T4"
+    ],
+    "mps_available": false
+  }
+}

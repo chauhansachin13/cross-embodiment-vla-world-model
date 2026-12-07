@@ -1,0 +1,30 @@
+{
+  "run_id": "stage0_smoke_libero",
+  "finished_utc": "2026-12-07T16:58:20Z",
+  "exit_code": 0,
+  "wall_time_s": 498.8673620223999,
+  "sessions": [
+    {
+      "started_utc": "2026-12-07T16:50:01Z",
+      "first_step": 0,
+      "wall_time_s": 498.8673620223999,
+      "exit_code": 0,
+      "resumed": false
+    }
+  ],
+  "steps_requested": 200,
+  "log_freq": 10,
+  "dataset_num_frames": 1406,
+  "dataset_num_episodes": 5,
+  "num_learnable_params": 99880992,
+  "num_total_params": 450046176,
+  "logged_points": 20,
+  "first_logged_step": 10,
+  "first_logged_loss": 2.257,
+  "last_logged_step": 200,
+  "last_logged_loss": 1.315,
+  "max_logged_mem_gb": 2.66,
+  "mean_logged_updt_s": 2.1447,
+  "mean_logged_step_s": 2.24045,
+  "checkpoint": "/content/runs/stage0/stage0_smoke_libero/lerobot/checkpoints/last/pretrained_model"
+}
