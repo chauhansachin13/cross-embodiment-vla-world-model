@@ -16,6 +16,14 @@ policy:
   device: cuda
   scheduler_warmup_steps: 20
   scheduler_decay_steps: 200
+  # What the policy sees: the camera image and the robot's own 4-number state. The dataset also
+  # stores observation.environment_state, 39 numbers of object positions read from the simulator.
+  # The simulator does not return them during evaluation and a real robot could not measure them,
+  # so they are left out. Without this list LeRobot feeds every dataset feature to the policy, and
+  # the first Stage 0 evaluation stopped with "Checkpoint feature missing from the simulator".
+  input_features:
+    observation.image: {type: VISUAL, shape: [3, 480, 480]}
+    observation.state: {type: STATE, shape: [4]}
 
 train:
   steps: 200

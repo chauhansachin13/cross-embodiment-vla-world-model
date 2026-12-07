@@ -29,7 +29,10 @@ def test_cli_args_format():
     args = xc.to_cli_args(
         {
             "dataset": {"repo_id": "x", "episodes": [0, 1], "skipped": None},
-            "policy": {"load_vlm_weights": True},
+            "policy": {
+                "load_vlm_weights": True,
+                "input_features": {"observation.state": {"type": "STATE", "shape": [4]}},
+            },
             "rename_map": {"a": "b"},
         }
     )
@@ -37,8 +40,35 @@ def test_cli_args_format():
         "--dataset.repo_id=x",
         "--dataset.episodes=[0,1]",
         "--policy.load_vlm_weights=true",
+        '--policy.input_features={"observation.state":{"type":"STATE","shape":[4]}}',
         '--rename_map={"a":"b"}',
     ]
+
+
+METAWORLD_CONFIGS = [
+    path for path in EXPERIMENT_CONFIGS if "metaworld" in str(xc.load_yaml(path)["dataset"]["repo_id"])
+]
+
+
+def test_there_are_metaworld_configs():
+    assert METAWORLD_CONFIGS
+
+
+@pytest.mark.parametrize("path", METAWORLD_CONFIGS, ids=lambda p: str(p.relative_to(ROOT)))
+def test_metaworld_policies_see_only_the_camera_and_robot_state(path):
+    """The Meta-World dataset also stores 39 numbers of simulator object state that the simulator does
+    not return at evaluation time. Stage 0 found that a policy trained with them cannot be evaluated,
+    so every Meta-World config must list its inputs and leave that state out."""
+    config = xc.load_config(path)
+    inputs = config["policy"].get("input_features")
+    assert inputs, "list policy.input_features, or LeRobot feeds every dataset feature to the policy"
+    assert "observation.environment_state" not in inputs
+    assert {feature["type"] for feature in inputs.values()} <= {"VISUAL", "STATE"}
+    args = xc.train_cli_args(config, "out")
+    assert [arg for arg in args if arg.startswith("--policy.input_features=")] == [
+        "--policy.input_features=" + xc.cli_value(inputs)
+    ]
+    assert not any(arg.startswith("--policy.input_features.") for arg in args)
 
 
 def test_there_are_experiment_configs():

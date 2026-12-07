@@ -25,6 +25,9 @@ DATASETS_FILE = ROOT / "configs" / "datasets.yaml"
 
 # Keys of the `train` section that this repo uses itself and does not pass to LeRobot.
 WRAPPER_TRAIN_KEYS = ("gpus",)
+# Config keys whose mapping is passed to LeRobot as one value: rename maps and the policy's
+# input and output features.
+WHOLE_VALUE_SUFFIXES = ("_map", "_features")
 
 
 def load_yaml(path: str | Path) -> Any:
@@ -65,13 +68,17 @@ def cli_value(value: Any) -> str:
 
 
 def to_cli_args(mapping: dict[str, Any], prefix: str = "") -> list[str]:
-    """{"a": {"b": 1}} -> ["--a.b=1"]. None values are left out (LeRobot keeps its default)."""
+    """{"a": {"b": 1}} -> ["--a.b=1"]. None values are left out (LeRobot keeps its default).
+
+    A mapping under a key in WHOLE_VALUE_SUFFIXES stays one JSON value (LeRobot reads it as YAML),
+    because its own keys contain dots, e.g. --policy.input_features={"observation.state": ...}.
+    """
     args: list[str] = []
     for key, value in mapping.items():
         name = f"{prefix}.{key}" if prefix else key
         if value is None:
             continue
-        if isinstance(value, dict) and not key.endswith("_map"):
+        if isinstance(value, dict) and not key.endswith(WHOLE_VALUE_SUFFIXES):
             args += to_cli_args(value, name)
         else:
             args.append(f"--{name}={cli_value(value)}")

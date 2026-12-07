@@ -77,6 +77,20 @@ The two grippers also use different number conventions (open and close signs and
 dataset report lists the gripper values actually found in each dataset, so the mapping is checked
 against the real data rather than assumed.
 
+## What the policy is allowed to see
+
+The Meta-World dataset stores three kinds of observation: the camera image, the robot's own state
+(4 numbers), and `observation.environment_state`, 39 numbers read straight from the simulator, such
+as exact object positions. A real robot cannot measure those 39 numbers, and LeRobot's Meta-World
+simulator does not return them during evaluation.
+
+By default LeRobot feeds every observation in the dataset to the policy. The first Stage 0
+Meta-World checkpoint therefore expected the 39 numbers, and its evaluation stopped before the first
+step with `Checkpoint feature missing from the simulator`. The configs now list the policy's inputs
+(`policy.input_features`: camera and robot state), and a unit test checks that every Meta-World config
+leaves the simulator state out. This also keeps the two robots on equal terms: the LIBERO dataset has
+only cameras and robot state.
+
 ## Why Stage 0 is a smoke test
 
 Stage 0 trains for only 200 steps on 5 episodes per robot and runs one evaluation episode in each
