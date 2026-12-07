@@ -44,22 +44,14 @@ The last cell of each notebook copies the small log files into `results/logs/<st
 ===== END LOG BUNDLE stage0 =====
 ```
 
-Copy only the base64 lines into a file `bundle.txt`, then decode it and check its hash:
+Copy the bundle, from the BEGIN line to the END line, into a file `bundle.txt` (other text around
+it is ignored), then run this at the top of the repository:
 
 ```bash
-base64 -d < bundle.txt > bundle.tgz
+scripts/unpack_bundle.sh bundle.txt
 ```
 
-```bash
-shasum -a 256 bundle.tgz
-```
-
-The printed hash must equal the `sha256` on the BEGIN line. Then unpack it at the top of the repository:
-
-```bash
-tar -xzf bundle.tgz -C results
-```
-
-This restores `results/logs/<stage>/` and `results/<stage>.md` exactly as the notebook wrote them.
+It decodes the bundle, checks that its size and SHA-256 match the BEGIN line, refuses any path that
+would land outside `results/`, and only then unpacks it. This restores `results/logs/<stage>/` and `results/<stage>.md` exactly as the notebook wrote them.
 After the commit is pushed, GitHub Actions runs `scripts/make_tables.py --check`, which fails if a
 table does not match its logs.
