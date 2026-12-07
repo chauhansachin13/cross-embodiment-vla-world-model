@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xvla"
+version = "0.1.0"
+description = "Cross-Embodiment VLA with a Latent World Model: one SmolVLA policy for LIBERO (7-D) and Meta-World (4-D)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [{ name = "Sachin Chauhan" }]
+# LeRobot itself is pinned to one commit in requirements.txt.
+dependencies = ["numpy>=2.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "torch>=2.7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

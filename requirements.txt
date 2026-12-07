@@ -1,0 +1,5 @@
+# LeRobot pinned to one commit of its main branch (package version 0.7.1, commit of 2026-12-03).
+# Extras: smolvla (the policy), metaworld and libero (the simulators; hf-libero installs on Linux
+# only), training (accelerate and dataset tools), peft (LoRA, Stage 4) and test (pytest).
+lerobot[smolvla,metaworld,libero,training,peft,test] @ git+https://github.com/huggingface/lerobot.git@56d1c5b1829bb3f06e719f1bd80441bb117de77d
+pyyaml>=6.0

@@ -1,0 +1,222 @@
+{
+  "_about": "Real frames copied unchanged from the two training datasets (numeric columns only). Used by the CPU-only unit tests for the action and state mapping. Retrieved 2026-12-07 from the Hugging Face dataset viewer rows API; the Stage 0 notebook re-checks these rows against the pinned dataset revisions.",
+  "libero": {
+    "repo_id": "lerobot/libero",
+    "hub_sha_at_retrieval": "a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4",
+    "source": "https://datasets-server.huggingface.co/rows?dataset=lerobot/libero&config=default&split=train",
+    "rows": [
+      {
+        "index": 0,
+        "episode_index": 0,
+        "frame_index": 0,
+        "task_index": 0,
+        "observation.state": [
+          -0.05338004603981972,
+          0.007029631175100803,
+          0.6783280968666077,
+          3.1407692432403564,
+          0.0017593271331861615,
+          -0.08994418382644653,
+          0.03878866136074066,
+          -0.03878721222281456
+        ],
+        "action": [
+          0.01607142947614193,
+          0.0,
+          -0.0,
+          0.0,
+          0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "index": 1,
+        "episode_index": 0,
+        "frame_index": 1,
+        "task_index": 0,
+        "observation.state": [
+          -0.05331140756607056,
+          0.007027116138488054,
+          0.6783228516578674,
+          3.140770196914673,
+          0.0017220743466168642,
+          -0.08966746926307678,
+          0.038882121443748474,
+          -0.0388808399438858
+        ],
+        "action": [
+          0.013392857275903225,
+          0.0,
+          -0.0,
+          0.0,
+          0.0,
+          -0.0,
+          -1.0
+        ]
+      },
+      {
+        "index": 40,
+        "episode_index": 0,
+        "frame_index": 40,
+        "task_index": 0,
+        "observation.state": [
+          -0.08739139139652252,
+          -0.12686733901500702,
+          0.5552654266357422,
+          3.196423053741455,
+          0.17897552251815796,
+          -0.12122046947479248,
+          0.03982310742139816,
+          -0.039774321019649506
+        ],
+        "action": [
+          -0.16339285671710968,
+          -0.01607142947614193,
+          -0.2517857253551483,
+          -0.023571427911520004,
+          0.0,
+          0.04500000178813934,
+          1.0
+        ]
+      },
+      {
+        "index": 94,
+        "episode_index": 0,
+        "frame_index": 94,
+        "task_index": 0,
+        "observation.state": [
+          -0.019403889775276184,
+          -0.25991177558898926,
+          0.5527759790420532,
+          3.0796139240264893,
+          0.20439855754375458,
+          -0.30313533544540405,
+          0.0029673827812075615,
+          -0.0077150361612439156
+        ],
+        "action": [
+          0.10446428507566452,
+          0.0,
+          0.07232142984867096,
+          -0.06428571790456772,
+          0.0,
+          -0.061071429401636124,
+          -1.0
+        ]
+      },
+      {
+        "index": 199,
+        "episode_index": 0,
+        "frame_index": 199,
+        "task_index": 0,
+        "observation.state": [
+          -0.003835521172732115,
+          0.3191239833831787,
+          0.5498205423355103,
+          3.0773863792419434,
+          -0.6073734164237976,
+          -0.07073312252759933,
+          0.0052578262984752655,
+          -0.005406631622463465
+        ],
+        "action": [
+          0.0,
+          0.0,
+          -0.4446428716182709,
+          0.0,
+          -0.0010714285308495164,
+          -0.008571428246796131,
+          1.0
+        ]
+      }
+    ]
+  },
+  "metaworld": {
+    "repo_id": "lerobot/metaworld_mt50",
+    "hub_sha_at_retrieval": "b46a1c185a2368660650a82ac5a5083a56722f48",
+    "source": "https://datasets-server.huggingface.co/rows?dataset=lerobot/metaworld_mt50&config=default&split=train",
+    "rows": [
+      {
+        "index": 0,
+        "episode_index": 0,
+        "frame_index": 0,
+        "task_index": 0,
+        "task_id": 0,
+        "observation.state": [
+          0.005401990842074156,
+          0.6005656719207764,
+          0.1942482739686966,
+          1.0
+        ],
+        "action": [
+          1.0541578531265259,
+          -0.013881375081837177,
+          -0.7519798278808594,
+          0.0
+        ],
+        "next.success": false
+      },
+      {
+        "index": 15,
+        "episode_index": 0,
+        "frame_index": 15,
+        "task_index": 0,
+        "task_id": 0,
+        "observation.state": [
+          0.09477171301841736,
+          0.6037408113479614,
+          0.13009220361709595,
+          0.9931041598320007
+        ],
+        "action": [
+          0.19312739372253418,
+          -0.033929064869880676,
+          -0.8473244309425354,
+          0.6000000238418579
+        ],
+        "next.success": false
+      },
+      {
+        "index": 87,
+        "episode_index": 0,
+        "frame_index": 87,
+        "task_index": 0,
+        "task_id": 0,
+        "observation.state": [
+          0.18968190252780914,
+          0.788063108921051,
+          0.1417360007762909,
+          0.4846685230731964
+        ],
+        "action": [
+          0.022379444912075996,
+          0.035488247871398926,
+          -1.109289526939392,
+          0.6000000238418579
+        ],
+        "next.success": true
+      },
+      {
+        "index": 88,
+        "episode_index": 1,
+        "frame_index": 0,
+        "task_index": 0,
+        "task_id": 0,
+        "observation.state": [
+          0.005401990842074156,
+          0.6005656719207764,
+          0.1942482739686966,
+          1.0
+        ],
+        "action": [
+          1.0541578531265259,
+          -0.013881375081837177,
+          -0.7519798278808594,
+          0.0
+        ],
+        "next.success": false
+      }
+    ]
+  }
+}
