@@ -117,9 +117,12 @@ def collect_run_info(
 
 
 def write_json(path: str | Path, obj: Any) -> Path:
+    """Write JSON atomically (temporary file, then rename), so a reader never sees half a file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2) + "\n")
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2) + "\n")
+    os.replace(tmp, path)
     return path
 
 

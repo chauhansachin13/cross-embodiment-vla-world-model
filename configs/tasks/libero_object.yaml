@@ -1,0 +1,19 @@
+# LIBERO-Object: all 10 tasks of the suite, in LIBERO's task-id order
+# (libero/libero/benchmark/libero_suite_task_map.py in hf-libero 0.1.5). Fixed before any Stage 1 run.
+#
+# `instruction` is the sentence the simulator gives the policy for that task id. Training uses the
+# dataset episodes whose task is exactly one of these sentences; scripts/train.py resolves them at
+# the pinned dataset revision and records the list in the run's run_info.json.
+benchmark: libero
+suite: libero_object
+tasks:
+  - {task_id: 0, instruction: pick up the alphabet soup and place it in the basket}
+  - {task_id: 1, instruction: pick up the cream cheese and place it in the basket}
+  - {task_id: 2, instruction: pick up the salad dressing and place it in the basket}
+  - {task_id: 3, instruction: pick up the bbq sauce and place it in the basket}
+  - {task_id: 4, instruction: pick up the ketchup and place it in the basket}
+  - {task_id: 5, instruction: pick up the tomato sauce and place it in the basket}
+  - {task_id: 6, instruction: pick up the butter and place it in the basket}
+  - {task_id: 7, instruction: pick up the milk and place it in the basket}
+  - {task_id: 8, instruction: pick up the chocolate pudding and place it in the basket}
+  - {task_id: 9, instruction: pick up the orange juice and place it in the basket}

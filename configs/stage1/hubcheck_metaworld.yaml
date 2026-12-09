@@ -1,0 +1,32 @@
+# Stage 1 save-and-resume check, not a result: 20 training steps on the Meta-World task list with a
+# checkpoint every 10 steps. The notebook stops it after the step-10 checkpoint reaches the Hugging
+# Face Hub, deletes the local copy, and resumes from the Hub to step 20, so the path every long run
+# depends on is tested before any long run starts.
+run_id: stage1_hubcheck_metaworld
+stage: 1
+purpose: save-and-resume check
+seed: 1000
+task_list: configs/tasks/metaworld_easy10.yaml
+
+dataset:
+  repo_id: lerobot/metaworld_mt50
+  revision: b46a1c185a2368660650a82ac5a5083a56722f48
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 5
+  scheduler_decay_steps: 20
+  input_features:
+    observation.image: {type: VISUAL, shape: [3, 480, 480]}
+    observation.state: {type: STATE, shape: [4]}
+
+train:
+  steps: 20
+  batch_size: 8
+  num_workers: 2
+  log_freq: 5
+  save_freq: 10
+  gpus: 1

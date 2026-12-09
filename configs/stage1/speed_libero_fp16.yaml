@@ -1,0 +1,39 @@
+# Stage 1 speed check, not a result: 60 training steps on LIBERO-Object with float16 mixed precision.
+# Paired with configs/stage1/speed_libero_default.yaml (same data, seed and batches).
+#
+# Decision rule, fixed before running: every later run uses float16 mixed precision only if
+#   1. both checks finish,
+#   2. float16's mean update time is at least 25% lower, and
+#   3. every logged float16 loss is finite and within 5% of the default run's loss at the same step.
+# Otherwise every later run keeps LeRobot's default precision.
+run_id: stage1_speed_libero_fp16
+stage: 1
+purpose: speed check
+seed: 1000
+task_list: configs/tasks/libero_object.yaml
+
+dataset:
+  repo_id: lerobot/libero
+  revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 1000
+  scheduler_decay_steps: 10000
+  input_features:
+    observation.images.image: {type: VISUAL, shape: [3, 256, 256]}
+    observation.images.image2: {type: VISUAL, shape: [3, 256, 256]}
+    observation.state: {type: STATE, shape: [8]}
+
+train:
+  steps: 60
+  batch_size: 8
+  num_workers: 2
+  log_freq: 10
+  save_checkpoint: false
+  gpus: 1
+  accelerator:
+    mixed_precision: fp16     # accelerate autocast to float16 with loss scaling

@@ -1,0 +1,43 @@
+# Stage 1 baseline: SmolVLA trained on 10 Meta-World tasks only (the Sawyer specialist).
+# Compared with configs/stage1/libero_object_specialist.yaml: same steps, batch size, learning-rate
+# schedule, seed and evaluation episodes (CLAUDE.md rule 3; tests/test_config.py checks this).
+run_id: stage1_metaworld_easy10_specialist
+purpose: baseline
+stage: 1
+seed: 1000
+task_list: configs/tasks/metaworld_easy10.yaml   # training episodes and evaluation tasks
+
+dataset:
+  repo_id: lerobot/metaworld_mt50
+  revision: b46a1c185a2368660650a82ac5a5083a56722f48
+  # episodes: resolved from the task list at launch and recorded in run_info.json
+
+policy:
+  type: smolvla
+  load_vlm_weights: true      # SmolVLM2 backbone weights; the action expert starts from scratch
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 1000
+  scheduler_decay_steps: 10000
+  # What the policy sees: the camera image and the robot's own 4-number state. The dataset's
+  # simulator object state (observation.environment_state) is left out: the simulator does not
+  # return it and a real robot could not measure it (see docs/concepts.md).
+  input_features:
+    observation.image: {type: VISUAL, shape: [3, 480, 480]}
+    observation.state: {type: STATE, shape: [4]}
+
+train:
+  steps: 10000
+  batch_size: 8
+  num_workers: 2
+  log_freq: 50
+  save_freq: 1000
+  gpus: 1
+
+eval:
+  env:
+    type: metaworld           # the tasks come from the task list
+  n_episodes: 10              # per task
+  batch_size: 5
+  use_async_envs: false
+  seed: 1000

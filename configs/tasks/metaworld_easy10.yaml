@@ -1,0 +1,52 @@
+# 10 Meta-World tasks drawn from LeRobot's "easy" difficulty group. Fixed before any Stage 1 run.
+#
+# Rule: rank the 28 tasks of the group (`group_tasks`, copied in LeRobot's order from
+# src/lerobot/sim/integrations/metaworld_config.json at the pinned LeRobot commit) by the SHA-256 of
+# `selection_salt` + task name, and keep the first 10. This is a seeded random draw that anyone can
+# recompute; tests/test_task_lists.py does so.
+#
+# `instruction` is LeRobot's description of the task (TASK_DESCRIPTIONS in the same file). The dataset
+# uses the same sentences, and training uses the dataset episodes whose task is exactly one of them.
+benchmark: metaworld
+group: easy
+selection_salt: "xvla-stage1:"
+group_tasks:
+  - button-press-v3
+  - button-press-topdown-v3
+  - button-press-topdown-wall-v3
+  - button-press-wall-v3
+  - coffee-button-v3
+  - dial-turn-v3
+  - door-close-v3
+  - door-lock-v3
+  - door-open-v3
+  - door-unlock-v3
+  - drawer-close-v3
+  - drawer-open-v3
+  - faucet-close-v3
+  - faucet-open-v3
+  - handle-press-v3
+  - handle-press-side-v3
+  - handle-pull-v3
+  - handle-pull-side-v3
+  - lever-pull-v3
+  - plate-slide-v3
+  - plate-slide-back-v3
+  - plate-slide-back-side-v3
+  - plate-slide-side-v3
+  - reach-v3
+  - reach-wall-v3
+  - window-close-v3
+  - window-open-v3
+  - peg-unplug-side-v3
+tasks:
+  - {name: drawer-open-v3, instruction: Open a drawer}
+  - {name: button-press-topdown-wall-v3, instruction: Bypass a wall and press a button from the top}
+  - {name: plate-slide-v3, instruction: Slide a plate into a cabinet}
+  - {name: button-press-wall-v3, instruction: Bypass a wall and press a button}
+  - {name: faucet-close-v3, instruction: Rotate the faucet clockwise}
+  - {name: door-close-v3, instruction: Close a door with a revolving joint}
+  - {name: button-press-v3, instruction: Press a button}
+  - {name: door-lock-v3, instruction: Lock the door by rotating the lock clockwise}
+  - {name: dial-turn-v3, instruction: Rotate a dial 180 degrees}
+  - {name: handle-press-v3, instruction: Press a handle down}
