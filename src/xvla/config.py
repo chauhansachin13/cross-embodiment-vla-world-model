@@ -9,6 +9,11 @@ A config looks like this (see configs/stage0/smoke_libero.yaml):
     policy:  {type: smolvla, load_vlm_weights: true, device: cuda}           -> --policy.*
     train:   {steps: 200, batch_size: 8, gpus: 1}                            -> top-level flags
     eval:    {env: {type: libero, task: libero_object}, n_episodes: 1}      -> used by scripts/eval.py
+
+From Stage 1 a config names a fixed task list instead of episodes and evaluation tasks:
+
+    task_list: configs/tasks/libero_object.yaml   -> training episodes (resolved by scripts/train.py)
+                                                     and evaluation tasks (eval_env below)
 """
 
 from __future__ import annotations
@@ -53,10 +58,25 @@ def apply_overrides(config: dict[str, Any], overrides: list[str] | tuple[str, ..
 
 def load_config(path: str | Path, overrides: list[str] | tuple[str, ...] = ()) -> dict[str, Any]:
     config = apply_overrides(load_yaml(path), overrides)
-    for key in ("run_id", "stage", "seed", "dataset", "policy", "train"):
+    for key in ("run_id", "stage", "seed", "policy", "train"):
         if key not in config:
             raise ValueError(f"{path}: missing required key {key!r}")
+    if "dataset" not in config and "datasets" not in config:
+        raise ValueError(f"{path}: missing required key 'dataset' or 'datasets'")
     return config
+
+
+def is_xvla_config(config: dict[str, Any]) -> bool:
+    """True when a run needs `scripts/train_xvla.py` / `xvla.eval.rollout` (Stage 2 or Stage 3)."""
+    wm = config.get("world_model") or {}
+    return bool(config.get("cross_embodiment") or config.get("datasets") or wm.get("enabled"))
+
+
+def dataset_entries(config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return every dataset spec in an experiment config (single-robot or cross-embodiment)."""
+    if "datasets" in config:
+        return list(config["datasets"])
+    return [config["dataset"]]
 
 
 def cli_value(value: Any) -> str:
@@ -94,6 +114,22 @@ def train_cli_args(config: dict[str, Any], output_dir: str | Path) -> list[str]:
     return args
 
 
+def eval_env(config: dict[str, Any]) -> dict[str, Any]:
+    """The `env` options of an evaluation. With a `task_list`, its tasks are the evaluation tasks, and
+    the config's own `eval.env` may add options (e.g. episode length) but not name other tasks."""
+    env = dict(config["eval"].get("env", {}))
+    if config.get("task_list"):
+        from xvla.data.task_lists import eval_env as task_list_env
+        from xvla.data.task_lists import load_task_list
+
+        listed = task_list_env(load_task_list(config["task_list"]))
+        clashes = sorted(key for key in listed if key in env and env[key] != listed[key])
+        if clashes:
+            raise ValueError(f"eval.env sets {clashes}, which the task list {config['task_list']} decides")
+        env.update(listed)
+    return env
+
+
 def eval_cli_args(config: dict[str, Any], policy_path: str | Path, output_dir: str | Path) -> list[str]:
     """LeRobot `lerobot-eval` arguments for the `eval` section of an experiment config."""
     ev = config["eval"]
@@ -101,7 +137,7 @@ def eval_cli_args(config: dict[str, Any], policy_path: str | Path, output_dir: s
     policy_overrides = dict(ev.get("policy", {}))
     if "device" in config["policy"]:
         policy_overrides.setdefault("device", config["policy"]["device"])
-    args += to_cli_args({"policy": policy_overrides, "env": ev["env"]})
+    args += to_cli_args({"policy": policy_overrides, "env": eval_env(config)})
     args += to_cli_args(
         {
             "eval": {

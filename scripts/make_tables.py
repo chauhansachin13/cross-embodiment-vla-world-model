@@ -283,7 +283,246 @@ def stage0_tables(stage_dir: Path) -> str | None:
     return "\n".join(parts).rstrip() + "\n"
 
 
-STAGES: dict[str, Callable[[Path], str | None]] = {"stage0": stage0_tables}
+def _last_train_metrics(run_dir: Path) -> dict[str, Any]:
+    path = run_dir / "train_metrics.jsonl"
+    if not path.is_file():
+        return {}
+    last: dict[str, Any] = {}
+    for line in path.read_text().splitlines():
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(rec.get("metrics"), dict):
+            last = rec["metrics"]
+    return last
+
+
+def _load_stage_runs(stage_dir: Path) -> list[dict[str, Any]]:
+    runs = []
+    for info_path in sorted((stage_dir / "runs").glob("*/run_info.json")):
+        run_dir = info_path.parent
+        info = load_json(info_path)
+        summary_path = run_dir / "train_summary.json"
+        summary = load_json(summary_path) if summary_path.is_file() else {}
+        evals: dict[str, dict[str, Any]] = {}
+        for eval_path in sorted((run_dir / "eval").glob("*/eval_summary.json")):
+            ev = load_json(eval_path)
+            evals[eval_path.parent.name] = ev
+        runs.append(
+            {
+                "run_id": info.get("run_id", run_dir.name),
+                "info": info,
+                "config": info.get("config", {}),
+                "summary": summary,
+                "last_metrics": _last_train_metrics(run_dir),
+                "evals": evals,
+            }
+        )
+    return runs
+
+
+def _mean_std_cell(values: list[float]) -> str:
+    if not values:
+        return MISSING
+    mean = sum(values) / len(values)
+    if len(values) == 1:
+        return f"{mean:.1f}% (n=1)"
+    var = sum((v - mean) ** 2 for v in values) / len(values)
+    return f"{mean:.1f} ± {math.sqrt(var):.1f}% (n={len(values)})"
+
+
+def _pick_eval(evals: dict[str, dict[str, Any]], target: str | None = None) -> dict[str, Any] | None:
+    if not evals:
+        return None
+    if target is not None:
+        matches = [
+            ev
+            for name, ev in sorted(evals.items())
+            if ev.get("eval_target") == target
+            or ev.get("robot") == target
+            or ev.get("env", {}).get("type") == target
+            or target in name
+        ]
+        return matches[-1] if matches else None
+    for preferred in ("final_50ep", "eval_10ep", "smoke"):
+        if preferred in evals:
+            return evals[preferred]
+    return evals[sorted(evals)[-1]]
+
+
+def stage1_tables(stage_dir: Path) -> str | None:
+    if not stage_dir.is_dir():
+        return None
+    runs = _load_stage_runs(stage_dir)
+    if not runs:
+        return None
+    parts = [MARKER.format(stage=stage_dir.name), "", "# Stage 1: single-robot baselines", "", "## Training & closed-loop evaluation", ""]
+    rows = []
+    grouped: dict[str, list[float]] = {}
+    for item in runs:
+        cfg = item["config"]
+        s = item["summary"]
+        ev = _pick_eval(item["evals"])
+        env_type = ev.get("env", {}).get("type") if ev else cfg.get("eval", {}).get("env", {}).get("type")
+        group = cfg.get("experiment_group") or item["run_id"]
+        if ev and isinstance(ev.get("overall", {}).get("pc_success"), int | float):
+            grouped.setdefault(f"{group} ({env_type})", []).append(float(ev["overall"]["pc_success"]))
+        rows.append(
+            [
+                f"`{item['run_id']}`",
+                fmt(cfg.get("seed")),
+                fmt(env_type),
+                fmt(s.get("last_logged_step")),
+                fmt(cfg.get("train", {}).get("batch_size")),
+                fmt(s.get("mean_logged_updt_s"), ".3f"),
+                fmt(s.get("max_logged_mem_gb")),
+                f"{fmt(s.get('first_logged_loss'))} → {fmt(s.get('last_logged_loss'))}",
+                success_cell(ev.get("overall", {})) if ev else MISSING,
+            ]
+        )
+    parts += md_table(
+        ["Run", "Seed", "Benchmark", "Steps", "Batch", "Mean update (s)", "Peak VRAM (GB)", "Loss first → last", "Success"],
+        rows,
+    )
+    if grouped:
+        parts += ["", "## Seed summary", ""]
+        parts += md_table(
+            ["Baseline", "Closed-loop success (mean ± std)"],
+            [[name, _mean_std_cell(vals)] for name, vals in sorted(grouped.items())],
+        )
+    return "\n".join(parts).rstrip() + "\n"
+
+
+def stage2_tables(stage_dir: Path) -> str | None:
+    if not stage_dir.is_dir():
+        return None
+    runs = _load_stage_runs(stage_dir)
+    if not runs:
+        return None
+    parts = [MARKER.format(stage=stage_dir.name), "", "# Stage 2: latent world-model objective", "", "## Runs & compute overhead", ""]
+    rows = []
+    grouped: dict[str, list[float]] = {}
+    for item in runs:
+        cfg = item["config"]
+        wm = cfg.get("world_model") or {}
+        s = item["summary"]
+        lm = item["last_metrics"]
+        ev = _pick_eval(item["evals"])
+        group = cfg.get("experiment_group") or f"lambda={wm.get('loss_weight', 0)}, H={wm.get('horizon_steps', 0)}"
+        if ev and isinstance(ev.get("overall", {}).get("pc_success"), int | float):
+            grouped.setdefault(group, []).append(float(ev["overall"]["pc_success"]))
+        rows.append(
+            [
+                f"`{item['run_id']}`",
+                fmt(cfg.get("seed")),
+                fmt(wm.get("loss_weight", 0.0)),
+                fmt(wm.get("horizon_steps", 0)),
+                fmt(wm.get("head_type", "mlp")),
+                fmt(s.get("last_logged_step")),
+                fmt(s.get("mean_logged_updt_s"), ".3f"),
+                fmt(s.get("max_logged_mem_gb")),
+                fmt(lm.get("action_loss")),
+                fmt(lm.get("world_model_loss")),
+                success_cell(ev.get("overall", {})) if ev else MISSING,
+            ]
+        )
+    parts += md_table(
+        [
+            "Run",
+            "Seed",
+            "λ",
+            "H",
+            "Head",
+            "Steps",
+            "Mean update (s)",
+            "Peak VRAM (GB)",
+            "Final action loss",
+            "Final WM loss",
+            "LIBERO success",
+        ],
+        rows,
+    )
+    if grouped:
+        parts += ["", "## Seed summary", ""]
+        parts += md_table(
+            ["Setting", "LIBERO-Object success (mean ± std)"],
+            [[name, _mean_std_cell(vals)] for name, vals in sorted(grouped.items())],
+        )
+    return "\n".join(parts).rstrip() + "\n"
+
+
+def stage3_tables(stage_dir: Path) -> str | None:
+    if not stage_dir.is_dir():
+        return None
+    runs = _load_stage_runs(stage_dir)
+    if not runs and not (stage_dir / "generated_summary.json").is_file():
+        return None
+    parts = [MARKER.format(stage=stage_dir.name), "", "# Stage 3: cross-embodiment VLA", ""]
+
+    gen_path = stage_dir / "generated_summary.json"
+    if gen_path.is_file():
+        gen = load_json(gen_path)
+        parts += ["## Scripted Meta-World data", ""]
+        parts += md_table(
+            ["Episodes requested", "Episodes saved", "Total frames", "Wall time (s)"],
+            [[fmt(gen.get("episodes_requested")), fmt(gen.get("episodes_saved")), fmt(gen.get("total_frames")), fmt(gen.get("wall_time_s"))]],
+        )
+        parts.append("")
+
+    if runs:
+        parts += ["## Unified runs & dual-robot evaluation", ""]
+        rows = []
+        grouped: dict[str, dict[str, list[float]]] = {}
+        for item in runs:
+            cfg = item["config"]
+            ce = cfg.get("cross_embodiment") or {}
+            ratios = ce.get("robot_ratios", {})
+            ratio_str = f"{ratios.get('franka', '?')}:{ratios.get('sawyer', '?')}"
+            s = item["summary"]
+            ev_lib = _pick_eval(item["evals"], "libero")
+            ev_mw = _pick_eval(item["evals"], "metaworld")
+            group = cfg.get("experiment_group") or f"{ce.get('strategy')} ({ratio_str})"
+            g_bucket = grouped.setdefault(group, {"libero": [], "metaworld": []})
+            if ev_lib and isinstance(ev_lib.get("overall", {}).get("pc_success"), int | float):
+                g_bucket["libero"].append(float(ev_lib["overall"]["pc_success"]))
+            if ev_mw and isinstance(ev_mw.get("overall", {}).get("pc_success"), int | float):
+                g_bucket["metaworld"].append(float(ev_mw["overall"]["pc_success"]))
+            rows.append(
+                [
+                    f"`{item['run_id']}`",
+                    fmt(cfg.get("seed")),
+                    fmt(ce.get("strategy")),
+                    ratio_str,
+                    fmt(s.get("last_logged_step")),
+                    fmt(s.get("mean_logged_updt_s"), ".3f"),
+                    fmt(s.get("max_logged_mem_gb")),
+                    success_cell(ev_lib.get("overall", {})) if ev_lib else MISSING,
+                    success_cell(ev_mw.get("overall", {})) if ev_mw else MISSING,
+                ]
+            )
+        parts += md_table(
+            ["Run", "Seed", "Strategy", "Franka:Sawyer", "Steps", "Mean update (s)", "Peak VRAM (GB)", "LIBERO success", "Meta-World success"],
+            rows,
+        )
+        if grouped:
+            parts += ["", "## Seed summary", ""]
+            parts += md_table(
+                ["Setup", "LIBERO success (mean ± std)", "Meta-World success (mean ± std)"],
+                [
+                    [name, _mean_std_cell(bucket["libero"]), _mean_std_cell(bucket["metaworld"])]
+                    for name, bucket in sorted(grouped.items())
+                ],
+            )
+    return "\n".join(parts).rstrip() + "\n"
+
+
+STAGES: dict[str, Callable[[Path], str | None]] = {
+    "stage0": stage0_tables,
+    "stage1": stage1_tables,
+    "stage2": stage2_tables,
+    "stage3": stage3_tables,
+}
 
 
 def build_all(logs_dir: Path) -> dict[str, str]:

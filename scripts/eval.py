@@ -26,7 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from xvla.config import eval_cli_args, load_config  # noqa: E402
+from xvla.config import eval_cli_args, is_xvla_config, load_config  # noqa: E402
+from xvla.eval.rollout import run_closed_loop_eval  # noqa: E402
 from xvla.utils.repro import git_info, hardware_info, package_info, read_json, utc_now, write_json  # noqa: E402
 
 
@@ -52,6 +53,8 @@ def main() -> int:
     parser.add_argument("--runs-dir", type=Path, default=ROOT / "runs")
     parser.add_argument("--name", required=True, help="name of this evaluation, e.g. smoke or final_50ep")
     parser.add_argument("--checkpoint", default="last")
+    parser.add_argument("--target", help="eval_targets key for cross-embodiment configs (e.g. libero, metaworld)")
+    parser.add_argument("--n-action-steps", type=int, help="override action execution horizon (10, 25, 50)")
     parser.add_argument("--set", dest="overrides", action="append", default=[], metavar="KEY=VALUE")
     opts = parser.parse_args()
 
@@ -64,6 +67,33 @@ def main() -> int:
     if eval_dir.exists():
         raise SystemExit(f"{eval_dir} already exists; choose another --name")
     eval_dir.mkdir(parents=True)
+
+    if is_xvla_config(config) or opts.target is not None or opts.n_action_steps is not None:
+        cmd = [
+            sys.executable,
+            str(Path(__file__)),
+            str(opts.config),
+            "--runs-dir",
+            str(opts.runs_dir),
+            "--name",
+            opts.name,
+            "--checkpoint",
+            opts.checkpoint,
+            *(["--target", opts.target] if opts.target else []),
+            *(["--n-action-steps", str(opts.n_action_steps)] if opts.n_action_steps else []),
+        ]
+        (eval_dir / "command.txt").write_text(shlex.join(cmd) + "\n")
+        summary = run_closed_loop_eval(
+            config=config,
+            checkpoint_dir=checkpoint,
+            eval_dir=eval_dir,
+            eval_name=opts.name,
+            eval_target=opts.target,
+            n_action_steps_override=opts.n_action_steps,
+            root_dir=ROOT,
+        )
+        print(json.dumps({k: summary[k] for k in ("exit_code", "wall_time_s", "overall")}, indent=2), flush=True)
+        return int(summary["exit_code"])
 
     step_file = checkpoint.parent / "training_state" / "training_step.json"
     checkpoint_step = read_json(step_file).get("step") if step_file.exists() else None

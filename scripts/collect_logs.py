@@ -26,7 +26,7 @@ from pathlib import Path
 import make_tables
 
 ROOT = Path(__file__).resolve().parents[1]
-STAGE_FILES = ("dataset_report.json", "sim_check.json")
+STAGE_FILES = ("dataset_report.json", "sim_check.json", "generated_summary.json")
 RUN_FILES = ("run_info.json", "command.txt", "train_summary.json", "train_metrics.jsonl")
 EVAL_FILES = ("eval_summary.json", "command.txt")
 

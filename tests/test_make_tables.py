@@ -125,3 +125,41 @@ def test_check_mode(tmp_path):
 
 def test_repository_tables_match_repository_logs():
     assert make_tables.main(["--check"]) == 0
+
+
+def test_stage2_and_stage3_tables_from_logs(tmp_path):
+    logs = tmp_path / "logs"
+    r2 = logs / "stage2" / "runs" / "wm_run1"
+    write(
+        r2 / "run_info.json",
+        {
+            "run_id": "wm_run1",
+            "config": {
+                "seed": 1000,
+                "experiment_group": "LIBERO WM (λ=0.1, H=50)",
+                "world_model": {"enabled": True, "loss_weight": 0.1, "horizon_steps": 50, "head_type": "mlp"},
+            },
+        },
+    )
+    write(r2 / "train_summary.json", {"last_logged_step": 10000, "mean_logged_updt_s": 0.512, "max_logged_mem_gb": 5.4})
+    write(r2 / "eval" / "eval_10ep" / "eval_summary.json", {"overall": {"n_success": 7, "n_episodes": 10, "pc_success": 70.0}})
+
+    r3 = logs / "stage3" / "runs" / "ce_run1"
+    write(
+        r3 / "run_info.json",
+        {
+            "run_id": "ce_run1",
+            "config": {
+                "seed": 1000,
+                "experiment_group": "aligned_masked_tag (1:1)",
+                "cross_embodiment": {"strategy": "aligned_masked_tag", "robot_ratios": {"franka": 1, "sawyer": 1}},
+            },
+        },
+    )
+    write(r3 / "train_summary.json", {"last_logged_step": 20000, "mean_logged_updt_s": 0.62, "max_logged_mem_gb": 6.1})
+    write(r3 / "eval" / "libero_10ep" / "eval_summary.json", {"eval_target": "libero", "overall": {"n_success": 8, "n_episodes": 10, "pc_success": 80.0}})
+    write(r3 / "eval" / "metaworld_10ep" / "eval_summary.json", {"eval_target": "metaworld", "overall": {"n_success": 6, "n_episodes": 10, "pc_success": 60.0}})
+
+    tables = make_tables.build_all(logs)
+    assert "stage2.md" in tables and "7/10 (70.0%)" in tables["stage2.md"]
+    assert "stage3.md" in tables and "8/10 (80.0%)" in tables["stage3.md"] and "6/10 (60.0%)" in tables["stage3.md"]

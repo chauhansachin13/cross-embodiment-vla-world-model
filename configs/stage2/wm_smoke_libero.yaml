@@ -1,0 +1,47 @@
+# Stage 2 smoke check: verify world-model loss training and eval end-to-end on T4 (not a result).
+run_id: stage2_wm_smoke_libero
+stage: 2
+purpose: smoke check
+seed: 1000
+
+dataset:
+  repo_id: lerobot/libero
+  revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+  episodes: [0, 1, 2, 3, 4]
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 20
+  scheduler_decay_steps: 200
+  input_features:
+    observation.images.image: {type: VISUAL, shape: [3, 256, 256]}
+    observation.images.image2: {type: VISUAL, shape: [3, 256, 256]}
+    observation.state: {type: STATE, shape: [8]}
+
+world_model:
+  enabled: true
+  loss_weight: 0.1
+  horizon_steps: 50
+  head_type: mlp
+  main_camera_key: observation.images.image
+
+train:
+  steps: 200
+  batch_size: 8
+  num_workers: 2
+  log_freq: 10
+  save_freq: 200
+  gpus: 1
+
+eval:
+  env:
+    type: libero
+    task: libero_object
+    task_ids: [0]
+  n_episodes: 1
+  batch_size: 1
+  use_async_envs: false
+  seed: 1000

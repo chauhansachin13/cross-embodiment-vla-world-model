@@ -1,0 +1,65 @@
+# Stage 3 smoke test: verify cross-embodiment training and dual-robot eval end-to-end on T4.
+run_id: stage3_ce_smoke
+stage: 3
+purpose: smoke check
+seed: 1000
+
+datasets:
+  - name: libero_base
+    robot: franka
+    repo_id: lerobot/libero
+    revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+    episodes: [0, 1, 2, 3, 4]
+  - name: metaworld_base
+    robot: sawyer
+    repo_id: lerobot/metaworld_mt50
+    revision: b46a1c185a2368660650a82ac5a5083a56722f48
+    episodes: [0, 1, 2, 3, 4]
+
+cross_embodiment:
+  strategy: aligned_masked_tag
+  robot_ratios: {franka: 1.0, sawyer: 1.0}
+  target_image_size: [256, 256]
+
+world_model:
+  enabled: true
+  loss_weight: 0.1
+  horizon_steps: 50
+  head_type: mlp
+  main_camera_key: observation.images.image
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 20
+  scheduler_decay_steps: 200
+  input_features:
+    observation.images.image: {type: VISUAL, shape: [3, 256, 256]}
+    observation.images.image2: {type: VISUAL, shape: [3, 256, 256]}
+    observation.state: {type: STATE, shape: [8]}
+
+train:
+  steps: 200
+  batch_size: 8
+  num_workers: 2
+  log_freq: 10
+  save_freq: 200
+  gpus: 1
+
+eval_targets:
+  libero:
+    robot: franka
+    env: {type: libero, task: libero_object, task_ids: [0]}
+    n_episodes: 1
+    batch_size: 1
+    use_async_envs: false
+    seed: 1000
+  metaworld:
+    robot: sawyer
+    env: {type: metaworld, task: assembly-v3}
+    n_episodes: 1
+    batch_size: 1
+    use_async_envs: false
+    seed: 1000

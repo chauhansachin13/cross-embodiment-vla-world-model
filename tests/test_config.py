@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from xvla import config as xc
+from xvla.models.embodiment import STRATEGIES
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT_CONFIGS = sorted(
@@ -45,9 +46,11 @@ def test_cli_args_format():
     ]
 
 
-METAWORLD_CONFIGS = [
-    path for path in EXPERIMENT_CONFIGS if "metaworld" in str(xc.load_yaml(path)["dataset"]["repo_id"])
-]
+def _uses_metaworld(config: dict) -> bool:
+    return any("metaworld" in str(entry.get("repo_id", "")) for entry in xc.dataset_entries(config))
+
+
+METAWORLD_CONFIGS = [path for path in EXPERIMENT_CONFIGS if _uses_metaworld(xc.load_yaml(path))]
 
 
 def test_there_are_metaworld_configs():
@@ -64,11 +67,12 @@ def test_metaworld_policies_see_only_the_camera_and_robot_state(path):
     assert inputs, "list policy.input_features, or LeRobot feeds every dataset feature to the policy"
     assert "observation.environment_state" not in inputs
     assert {feature["type"] for feature in inputs.values()} <= {"VISUAL", "STATE"}
-    args = xc.train_cli_args(config, "out")
-    assert [arg for arg in args if arg.startswith("--policy.input_features=")] == [
-        "--policy.input_features=" + xc.cli_value(inputs)
-    ]
-    assert not any(arg.startswith("--policy.input_features.") for arg in args)
+    if "dataset" in config:
+        args = xc.train_cli_args(config, "out")
+        assert [arg for arg in args if arg.startswith("--policy.input_features=")] == [
+            "--policy.input_features=" + xc.cli_value(inputs)
+        ]
+        assert not any(arg.startswith("--policy.input_features.") for arg in args)
 
 
 def test_there_are_experiment_configs():
@@ -79,9 +83,36 @@ def test_there_are_experiment_configs():
 def test_experiment_configs_use_the_pinned_dataset_revisions(path):
     config = xc.load_config(path)
     pinned = {entry["repo_id"]: entry["revision"] for entry in xc.pinned_datasets().values()}
-    assert config["dataset"]["repo_id"] in pinned
-    assert config["dataset"]["revision"] == pinned[config["dataset"]["repo_id"]]
+    for entry in xc.dataset_entries(config):
+        if entry.get("local_generated"):
+            assert entry.get("root")
+            continue
+        assert entry["repo_id"] in pinned
+        assert entry["revision"] == pinned[entry["repo_id"]]
     assert config["run_id"] == path.stem or config["run_id"].endswith(path.stem)
+
+
+STAGE2_AND_3_CONFIGS = [
+    path
+    for path in EXPERIMENT_CONFIGS
+    if xc.load_yaml(path).get("stage") in (2, 3)
+]
+
+
+@pytest.mark.parametrize("path", STAGE2_AND_3_CONFIGS, ids=lambda p: str(p.relative_to(ROOT)))
+def test_stage2_and_stage3_configs_validate(path):
+    config = xc.load_config(path)
+    assert xc.is_xvla_config(config)
+    if config["stage"] == 2:
+        wm = config["world_model"]
+        assert wm["enabled"] is True
+        assert wm["horizon_steps"] > 0
+        assert wm["loss_weight"] >= 0.0
+    if config["stage"] == 3:
+        ce = config["cross_embodiment"]
+        assert ce["strategy"] in STRATEGIES
+        assert set(ce["robot_ratios"]) == {"franka", "sawyer"}
+        assert set(config["eval_targets"]) == {"libero", "metaworld"}
 
 
 def test_train_and_eval_arguments(tmp_path):

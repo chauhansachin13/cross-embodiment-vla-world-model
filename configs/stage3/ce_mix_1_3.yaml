@@ -1,0 +1,61 @@
+# Stage 3 data mix ratio: 1:3 LIBERO (Franka) to Meta-World (Sawyer).
+run_id: stage3_ce_mix_1_3
+experiment_group: "aligned_masked_tag (1:3)"
+stage: 3
+purpose: data_ratio
+seed: 1000
+
+datasets:
+  - name: libero_base
+    robot: franka
+    repo_id: lerobot/libero
+    revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+    task_list: configs/tasks/libero_object.yaml
+  - name: metaworld_base
+    robot: sawyer
+    repo_id: lerobot/metaworld_mt50
+    revision: b46a1c185a2368660650a82ac5a5083a56722f48
+    task_list: configs/tasks/metaworld_easy10.yaml
+
+cross_embodiment:
+  strategy: aligned_masked_tag
+  robot_ratios: {franka: 1.0, sawyer: 3.0}
+  target_image_size: [256, 256]
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 2000
+  scheduler_decay_steps: 20000
+  input_features:
+    observation.images.image: {type: VISUAL, shape: [3, 256, 256]}
+    observation.images.image2: {type: VISUAL, shape: [3, 256, 256]}
+    observation.state: {type: STATE, shape: [8]}
+
+train:
+  steps: 20000
+  batch_size: 8
+  num_workers: 2
+  log_freq: 50
+  save_freq: 2000
+  gpus: 1
+
+eval_targets:
+  libero:
+    robot: franka
+    task_list: configs/tasks/libero_object.yaml
+    env: {type: libero}
+    n_episodes: 10
+    batch_size: 5
+    use_async_envs: false
+    seed: 1000
+  metaworld:
+    robot: sawyer
+    task_list: configs/tasks/metaworld_easy10.yaml
+    env: {type: metaworld}
+    n_episodes: 10
+    batch_size: 5
+    use_async_envs: false
+    seed: 1000
