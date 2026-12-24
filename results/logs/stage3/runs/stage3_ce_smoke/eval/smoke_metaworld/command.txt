@@ -1,0 +1,1 @@
+/tmp/xvla-venv/bin/python /content/xvla/scripts/eval.py configs/stage3/ce_smoke.yaml --runs-dir /content/runs/stage3 --name smoke_metaworld --checkpoint last --target metaworld

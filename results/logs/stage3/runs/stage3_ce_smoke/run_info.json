@@ -1,0 +1,206 @@
+{
+  "run_id": "stage3_ce_smoke",
+  "stage": 3,
+  "created_utc": "2026-12-24T16:28:33Z",
+  "seed": 1000,
+  "config": {
+    "run_id": "stage3_ce_smoke",
+    "stage": 3,
+    "purpose": "smoke check",
+    "seed": 1000,
+    "datasets": [
+      {
+        "name": "libero_base",
+        "robot": "franka",
+        "repo_id": "lerobot/libero",
+        "revision": "a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4",
+        "episodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "video_backend": "torchcodec"
+      },
+      {
+        "name": "metaworld_base",
+        "robot": "sawyer",
+        "repo_id": "lerobot/metaworld_mt50",
+        "revision": "b46a1c185a2368660650a82ac5a5083a56722f48",
+        "episodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "video_backend": "torchcodec"
+      }
+    ],
+    "cross_embodiment": {
+      "strategy": "aligned_masked_tag",
+      "robot_ratios": {
+        "franka": 1.0,
+        "sawyer": 1.0
+      },
+      "target_image_size": [
+        256,
+        256
+      ]
+    },
+    "world_model": {
+      "enabled": true,
+      "loss_weight": 0.1,
+      "horizon_steps": 50,
+      "head_type": "mlp",
+      "main_camera_key": "observation.images.image"
+    },
+    "policy": {
+      "type": "smolvla",
+      "load_vlm_weights": true,
+      "push_to_hub": false,
+      "device": "cuda",
+      "scheduler_warmup_steps": 20,
+      "scheduler_decay_steps": 200,
+      "input_features": {
+        "observation.images.image": {
+          "type": "VISUAL",
+          "shape": [
+            3,
+            256,
+            256
+          ]
+        },
+        "observation.images.image2": {
+          "type": "VISUAL",
+          "shape": [
+            3,
+            256,
+            256
+          ]
+        },
+        "observation.state": {
+          "type": "STATE",
+          "shape": [
+            8
+          ]
+        }
+      }
+    },
+    "train": {
+      "steps": 200,
+      "batch_size": 8,
+      "num_workers": 2,
+      "log_freq": 10,
+      "save_freq": 200,
+      "gpus": 1
+    },
+    "eval_targets": {
+      "libero": {
+        "robot": "franka",
+        "env": {
+          "type": "libero",
+          "task": "libero_object",
+          "task_ids": [
+            0
+          ]
+        },
+        "n_episodes": 1,
+        "batch_size": 1,
+        "use_async_envs": false,
+        "seed": 1000
+      },
+      "metaworld": {
+        "robot": "sawyer",
+        "env": {
+          "type": "metaworld",
+          "task": "assembly-v3"
+        },
+        "n_episodes": 1,
+        "batch_size": 1,
+        "use_async_envs": false,
+        "seed": 1000
+      }
+    }
+  },
+  "datasets": [
+    {
+      "repo_id": "lerobot/libero",
+      "revision": "a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4",
+      "episodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "robot": "franka"
+    },
+    {
+      "repo_id": "lerobot/metaworld_mt50",
+      "revision": "b46a1c185a2368660650a82ac5a5083a56722f48",
+      "episodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "robot": "sawyer"
+    }
+  ],
+  "git": {
+    "commit": "de9ee6327b0e5d5dca6b0ce2f3ec04e06fa38ce8",
+    "branch": "main",
+    "dirty": false
+  },
+  "packages": {
+    "lerobot": {
+      "version": "0.7.1",
+      "url": "https://github.com/huggingface/lerobot.git",
+      "commit": "56d1c5b1829bb3f06e719f1bd80441bb117de77d"
+    },
+    "torch": {
+      "version": "2.15.0+cu132"
+    },
+    "torchvision": {
+      "version": "0.29.2+cu132"
+    },
+    "transformers": {
+      "version": "5.22.2"
+    },
+    "accelerate": {
+      "version": "1.16.0"
+    },
+    "metaworld": {
+      "version": "3.0.0"
+    },
+    "hf-libero": {
+      "version": "0.1.6"
+    }
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 2,
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpus": [
+      "Tesla T4"
+    ],
+    "mps_available": false
+  },
+  "config_file": "configs/stage3/ce_smoke.yaml",
+  "overrides": [],
+  "task_list": null,
+  "hub_repo": null,
+  "lerobot_args": [
+    "--config",
+    "/content/runs/stage3/stage3_ce_smoke/resolved_config.json",
+    "--output-dir",
+    "/content/runs/stage3/stage3_ce_smoke/lerobot"
+  ]
+}

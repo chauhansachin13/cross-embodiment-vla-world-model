@@ -1,0 +1,73 @@
+{
+  "created_utc": "2026-12-24T16:42:02Z",
+  "wall_time_s": 521.17,
+  "repo_id": "xvla/metaworld_scripted_easy10",
+  "root": "/tmp/xvla-scripted-mw",
+  "task_list": "configs/tasks/metaworld_easy10.yaml",
+  "seed": 2000,
+  "episodes_requested": 100,
+  "episodes_saved": 100,
+  "total_frames": 6437,
+  "per_task": [
+    {
+      "task": "drawer-open-v3",
+      "instruction": "Open a drawer",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "button-press-topdown-wall-v3",
+      "instruction": "Bypass a wall and press a button from the top",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "plate-slide-v3",
+      "instruction": "Slide a plate into a cabinet",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "button-press-wall-v3",
+      "instruction": "Bypass a wall and press a button",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "faucet-close-v3",
+      "instruction": "Rotate the faucet clockwise",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "door-close-v3",
+      "instruction": "Close a door with a revolving joint",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "button-press-v3",
+      "instruction": "Press a button",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "door-lock-v3",
+      "instruction": "Lock the door by rotating the lock clockwise",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "dial-turn-v3",
+      "instruction": "Rotate a dial 180 degrees",
+      "episodes_saved": 10,
+      "attempts": 10
+    },
+    {
+      "task": "handle-press-v3",
+      "instruction": "Press a handle down",
+      "episodes_saved": 10,
+      "attempts": 10
+    }
+  ]
+}

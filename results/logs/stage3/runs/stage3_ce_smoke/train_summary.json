@@ -1,0 +1,42 @@
+{
+  "run_id": "stage3_ce_smoke",
+  "steps_requested": 200,
+  "log_freq": 10,
+  "hub_repo": null,
+  "status": "finished",
+  "finished_utc": "2026-12-24T16:39:48Z",
+  "exit_code": 0,
+  "wall_time_s": 675.2932975292206,
+  "sessions": [
+    {
+      "session": 1,
+      "started_utc": "2026-12-24T16:28:33Z",
+      "first_step": 0,
+      "elapsed_s": 675.3,
+      "git": {
+        "commit": "de9ee6327b0e5d5dca6b0ce2f3ec04e06fa38ce8",
+        "branch": "main",
+        "dirty": false
+      },
+      "last_logged_step": 200,
+      "wall_time_s": 675.2932975292206,
+      "exit_code": 0,
+      "status": "finished"
+    }
+  ],
+  "checkpoint_step": 200,
+  "hub_checkpoint_step": null,
+  "hub_upload_failures": null,
+  "dataset_num_frames": 1843,
+  "dataset_num_episodes": 10,
+  "num_learnable_params": 101093712,
+  "num_total_params": 451258896,
+  "logged_points": 20,
+  "first_logged_step": 10,
+  "first_logged_loss": 2.043,
+  "last_logged_step": 200,
+  "last_logged_loss": 1.077,
+  "max_logged_mem_gb": 3.7,
+  "mean_logged_updt_s": 2.935,
+  "mean_logged_step_s": 2.9501
+}
