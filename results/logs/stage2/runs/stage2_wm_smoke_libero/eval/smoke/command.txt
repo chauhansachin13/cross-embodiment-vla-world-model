@@ -1,0 +1,1 @@
+/tmp/xvla-venv/bin/python /content/xvla/scripts/eval.py configs/stage2/wm_smoke_libero.yaml --runs-dir /content/runs/stage2 --name smoke --checkpoint last

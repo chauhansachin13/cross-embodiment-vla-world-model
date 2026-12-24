@@ -1,0 +1,42 @@
+{
+  "run_id": "stage2_wm_smoke_libero",
+  "steps_requested": 200,
+  "log_freq": 10,
+  "hub_repo": null,
+  "status": "finished",
+  "finished_utc": "2026-12-24T13:08:35Z",
+  "exit_code": 0,
+  "wall_time_s": 662.9800434112549,
+  "sessions": [
+    {
+      "session": 1,
+      "started_utc": "2026-12-24T12:57:32Z",
+      "first_step": 0,
+      "elapsed_s": 663.0,
+      "git": {
+        "commit": "49cbfcae4baeac96bf1cd902975069d6442b04ae",
+        "branch": "main",
+        "dirty": false
+      },
+      "last_logged_step": 200,
+      "wall_time_s": 662.9800434112549,
+      "exit_code": 0,
+      "status": "finished"
+    }
+  ],
+  "checkpoint_step": 200,
+  "hub_checkpoint_step": null,
+  "hub_upload_failures": null,
+  "dataset_num_frames": 1406,
+  "dataset_num_episodes": 5,
+  "num_learnable_params": 101093712,
+  "num_total_params": 451258896,
+  "logged_points": 20,
+  "first_logged_step": 10,
+  "first_logged_loss": 2.368,
+  "last_logged_step": 200,
+  "last_logged_loss": 1.257,
+  "max_logged_mem_gb": 3.62,
+  "mean_logged_updt_s": 2.9242,
+  "mean_logged_step_s": 2.9402999999999997
+}
