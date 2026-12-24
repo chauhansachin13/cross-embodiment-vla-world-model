@@ -228,12 +228,7 @@ def _build_stage3_components(
         episodes = ds_entry.get("episodes")
         if episodes is None and ds_entry.get("task_list"):
             tl = load_task_list(ds_entry["task_list"])
-            ep_tasks = dataset_episode_tasks(repo_id, revision) if local_root is None else {
-                int(ep): [str(t) for t in tasks]
-                for ep, tasks in zip(
-                    ds_meta.episodes["episode_index"], ds_meta.episodes["tasks"], strict=True
-                )
-            }
+            ep_tasks = dataset_episode_tasks(repo_id, revision, root=local_root, meta=ds_meta)
             episodes = select_episodes(ep_tasks, tl)["episodes"]
 
         delta_timestamps: dict[str, list[float]] = {}

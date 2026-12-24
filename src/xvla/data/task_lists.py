@@ -9,11 +9,17 @@ the evaluation tasks cannot drift apart (CLAUDE.md rule 3).
 from __future__ import annotations
 
 import hashlib
+import json
+import os
+import tempfile
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import yaml
+
+from xvla.data.parquet_columns import read_columns, read_local_columns
 
 ROOT = Path(__file__).resolve().parents[3]
 BENCHMARKS = ("libero", "metaworld")
@@ -80,13 +86,124 @@ def select_episodes(
     return {"episodes": episodes, "episodes_per_task": per_task}
 
 
-def dataset_episode_tasks(repo_id: str, revision: str | None) -> dict[int, list[str]]:
-    """Each episode's task sentences, read from a dataset's metadata (needs LeRobot; downloads meta/ only)."""
-    from lerobot.datasets import LeRobotDatasetMetadata
+def _episode_tasks_cache_path(repo_id: str, revision: str) -> Path:
+    digest = hashlib.sha256(f"{repo_id}@{revision}".encode()).hexdigest()[:16]
+    base = Path(os.environ.get("HF_HOME") or tempfile.gettempdir())
+    return base / "xvla-cache" / f"episode_tasks_{digest}.json"
 
-    meta = LeRobotDatasetMetadata(repo_id, revision=revision)
-    columns = meta.episodes.select_columns(["episode_index", "tasks"]).to_dict()
-    return {
-        int(episode): [str(task) for task in tasks]
-        for episode, tasks in zip(columns["episode_index"], columns["tasks"], strict=True)
-    }
+
+def _column_names(episodes: Any) -> list[str]:
+    if hasattr(episodes, "column_names"):
+        return list(episodes.column_names)
+    if hasattr(episodes, "features") and episodes.features is not None:
+        return list(episodes.features)
+    if isinstance(episodes, Mapping):
+        return list(episodes.keys())
+    return []
+
+
+def _select_episode_columns(episodes: Any, columns: list[str]) -> Mapping[str, Any]:
+    if hasattr(episodes, "select_columns"):
+        return episodes.select_columns(columns).to_dict()
+    return {col: episodes[col] for col in columns}
+
+
+def task_index_to_names(meta: Any) -> dict[int, str]:
+    """Map integer `task_index` to task sentence strings from `LeRobotDatasetMetadata.tasks`."""
+    tasks = getattr(meta, "tasks", None)
+    if tasks is None:
+        raise ValueError("Dataset metadata has no tasks table")
+    if isinstance(tasks, Mapping):
+        return {int(k): str(v) for k, v in tasks.items()}
+    return {int(row.task_index): str(task) for task, row in tasks.iterrows()}
+
+
+def episodes_from_frame_tasks(
+    episode_indices: Sequence[int] | np.ndarray,
+    task_indices: Sequence[int] | np.ndarray,
+    task_names: Mapping[int, str],
+) -> dict[int, list[str]]:
+    """Aggregate frame-level `(episode_index, task_index)` pairs into `{episode: [task_sentences]}`."""
+    ep_arr = np.asarray(episode_indices, dtype=np.int64).reshape(-1)
+    tk_arr = np.asarray(task_indices, dtype=np.int64).reshape(-1)
+    if ep_arr.shape != tk_arr.shape:
+        raise ValueError(f"episode_index and task_index length mismatch: {ep_arr.shape} vs {tk_arr.shape}")
+    if ep_arr.size == 0:
+        return {}
+    pairs = np.unique(np.column_stack([ep_arr, tk_arr]), axis=0)
+    missing = sorted({int(tk) for tk in pairs[:, 1].tolist()} - set(task_names))
+    if missing:
+        raise KeyError(f"task_index value(s) {missing} missing from dataset meta.tasks")
+    out: dict[int, list[str]] = {}
+    for ep, tk in pairs.tolist():
+        out.setdefault(int(ep), []).append(task_names[int(tk)])
+    return out
+
+
+def episode_tasks_from_metadata(
+    meta: Any,
+    *,
+    repo_id: str | None = None,
+    revision: str | None = None,
+    root: str | Path | None = None,
+) -> dict[int, list[str]]:
+    """Resolve `{episode_index: [task_sentences]}` from `meta.episodes` or `data/*.parquet`."""
+    episodes = getattr(meta, "episodes", None)
+    if episodes is None:
+        raise ValueError("Dataset metadata has no episodes table")
+    cols = _column_names(episodes)
+    if "tasks" in cols:
+        selected = _select_episode_columns(episodes, ["episode_index", "tasks"])
+        return {
+            int(ep): ([tasks] if isinstance(tasks, str) else ([] if tasks is None else [str(t) for t in tasks]))
+            for ep, tasks in zip(selected["episode_index"], selected["tasks"], strict=True)
+        }
+    if "task_index" in cols:
+        names = task_index_to_names(meta)
+        selected = _select_episode_columns(episodes, ["episode_index", "task_index"])
+        out: dict[int, list[str]] = {}
+        for ep, ti in zip(selected["episode_index"], selected["task_index"], strict=True):
+            indices = [int(ti)] if isinstance(ti, (int, np.integer)) else [int(x) for x in ti]
+            out[int(ep)] = [names[idx] for idx in indices]
+        return out
+
+    names = task_index_to_names(meta)
+    if root is not None:
+        frame_cols = read_local_columns(root, ["episode_index", "task_index"])
+    elif repo_id:
+        frame_cols = read_columns(repo_id, revision, ["episode_index", "task_index"])
+    else:
+        raise ValueError("meta.episodes lacks 'tasks'/'task_index' and no repo_id or root was given")
+    return episodes_from_frame_tasks(frame_cols["episode_index"], frame_cols["task_index"], names)
+
+
+def dataset_episode_tasks(
+    repo_id: str,
+    revision: str | None = None,
+    root: str | Path | None = None,
+    *,
+    meta: Any = None,
+    use_cache: bool = True,
+) -> dict[int, list[str]]:
+    """Each episode's task sentences, read from dataset metadata (or `episode_index`/`task_index` parquet columns)."""
+    cache_path = _episode_tasks_cache_path(repo_id, revision) if (use_cache and root is None and revision) else None
+    if cache_path is not None and cache_path.is_file():
+        cached = json.loads(cache_path.read_text())
+        if isinstance(cached, dict) and cached:
+            return {int(k): [str(t) for t in v] for k, v in cached.items()}
+
+    if meta is None:
+        from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata
+
+        meta = LeRobotDatasetMetadata(repo_id, root=root, revision=revision)
+
+    episode_tasks = episode_tasks_from_metadata(meta, repo_id=repo_id, revision=revision, root=root)
+    if cache_path is not None and episode_tasks:
+        try:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = cache_path.with_suffix(".tmp")
+            tmp_path.write_text(json.dumps({str(k): v for k, v in sorted(episode_tasks.items())}))
+            tmp_path.replace(cache_path)
+        except OSError:
+            pass
+    return episode_tasks

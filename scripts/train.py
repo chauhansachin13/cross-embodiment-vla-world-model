@@ -142,16 +142,7 @@ def _resolve_one_task_list(entry: dict[str, Any], task_list_path: str) -> dict[s
     if entry.get("episodes") is not None:
         raise SystemExit("A config with a task_list must not also set dataset.episodes")
     task_list = load_task_list(task_list_path)
-    if entry.get("root"):
-        from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata
-
-        meta = LeRobotDatasetMetadata(entry["repo_id"], root=entry["root"], revision=entry.get("revision"))
-        episode_tasks = {
-            int(ep): [str(t) for t in tasks]
-            for ep, tasks in zip(meta.episodes["episode_index"], meta.episodes["tasks"], strict=True)
-        }
-    else:
-        episode_tasks = dataset_episode_tasks(entry["repo_id"], entry.get("revision"))
+    episode_tasks = dataset_episode_tasks(entry["repo_id"], entry.get("revision"), root=entry.get("root"))
     selected = select_episodes(episode_tasks, task_list)
     entry["episodes"] = selected["episodes"]
     return {
