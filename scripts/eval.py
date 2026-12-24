@@ -69,6 +69,10 @@ def main() -> int:
     eval_dir.mkdir(parents=True)
 
     if is_xvla_config(config) or opts.target is not None or opts.n_action_steps is not None:
+        import contextlib
+        import io
+        import traceback
+
         cmd = [
             sys.executable,
             str(Path(__file__)),
@@ -83,15 +87,37 @@ def main() -> int:
             *(["--n-action-steps", str(opts.n_action_steps)] if opts.n_action_steps else []),
         ]
         (eval_dir / "command.txt").write_text(shlex.join(cmd) + "\n")
-        summary = run_closed_loop_eval(
-            config=config,
-            checkpoint_dir=checkpoint,
-            eval_dir=eval_dir,
-            eval_name=opts.name,
-            eval_target=opts.target,
-            n_action_steps_override=opts.n_action_steps,
-            root_dir=ROOT,
-        )
+
+        class _Tee(io.TextIOBase):
+            def __init__(self, a, b):
+                self.a, self.b = a, b
+
+            def write(self, s):
+                self.a.write(s)
+                self.b.write(s)
+                return len(s)
+
+            def flush(self):
+                self.a.flush()
+                self.b.flush()
+
+        with open(eval_dir / "eval.log", "w") as log_file:
+            tee_out = _Tee(sys.stdout, log_file)
+            tee_err = _Tee(sys.stderr, log_file)
+            with contextlib.redirect_stdout(tee_out), contextlib.redirect_stderr(tee_err):
+                try:
+                    summary = run_closed_loop_eval(
+                        config=config,
+                        checkpoint_dir=checkpoint,
+                        eval_dir=eval_dir,
+                        eval_name=opts.name,
+                        eval_target=opts.target,
+                        n_action_steps_override=opts.n_action_steps,
+                        root_dir=ROOT,
+                    )
+                except Exception:
+                    traceback.print_exc()
+                    raise
         print(json.dumps({k: summary[k] for k in ("exit_code", "wall_time_s", "overall")}, indent=2), flush=True)
         return int(summary["exit_code"])
 

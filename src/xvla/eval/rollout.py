@@ -294,7 +294,7 @@ def run_closed_loop_eval(
     from lerobot.envs import close_envs, make_env, make_env_pre_post_processors, preprocess_observation
     from lerobot.envs.factory import make_env_config
     from lerobot.envs.utils import prepare_canonical_observation
-    from lerobot.processor import policy_output_to_transition
+    from lerobot.processor import policy_output_to_transition, transition_to_policy_action
     from lerobot.utils.constants import ACTION
 
     eval_cfg, _ = _select_eval_section(config, eval_target)
@@ -382,7 +382,8 @@ def run_closed_loop_eval(
                                 stats=stats,
                             )
                         else:
-                            action = postprocessor(policy_output_to_transition(raw_action))
+                            action = transition_to_policy_action(policy_output_to_transition(raw_action))
+                            action = postprocessor(action)
                             action = env_post({ACTION: action})[ACTION]
                             action_np = action.to("cpu").numpy().astype(np.float32)
 
