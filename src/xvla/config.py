@@ -67,9 +67,14 @@ def load_config(path: str | Path, overrides: list[str] | tuple[str, ...] = ()) -
 
 
 def is_xvla_config(config: dict[str, Any]) -> bool:
-    """True when a run needs `scripts/train_xvla.py` / `xvla.eval.rollout` (Stage 2 or Stage 3)."""
+    """True when a run needs `scripts/train_xvla.py` / `xvla.eval.rollout` (Stages 2–4)."""
     wm = config.get("world_model") or {}
-    return bool(config.get("cross_embodiment") or config.get("datasets") or wm.get("enabled"))
+    return bool(
+        config.get("cross_embodiment")
+        or config.get("datasets")
+        or wm.get("enabled")
+        or config.get("fine_tuning")
+    )
 
 
 def dataset_entries(config: dict[str, Any]) -> list[dict[str, Any]]:

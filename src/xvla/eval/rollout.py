@@ -227,12 +227,13 @@ def load_xvla_checkpoint_for_eval(
 ) -> tuple[Any, Any, Any, dict[str, Any]]:
     """Load an XVLA checkpoint (Stage 2 or Stage 3) plus its processor & `xvla_meta.json`."""
     from lerobot.configs.policies import PreTrainedConfig
-    from lerobot.policies import make_policy, make_pre_post_processors
+    from lerobot.policies import make_pre_post_processors
     from lerobot.policies.smolvla.configuration_smolvla import SmolVLAConfig  # noqa: F401
     from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
     from safetensors.torch import load_file
 
     from xvla.models.embodiment import CrossEmbodimentSmolVLAWrapper, get_strategy
+    from xvla.models.tuning import FineTuningConfig, apply_fine_tuning_regime, load_policy_state_dict
     from xvla.models.world_model_head import WorldModelConfig, WorldModelSmolVLAWrapper
 
     meta_path = checkpoint_dir / "xvla_meta.json"
@@ -242,10 +243,16 @@ def load_xvla_checkpoint_for_eval(
     policy_cfg.device = device_str
     policy_cfg.load_vlm_weights = False
     if n_action_steps is not None:
-        policy_cfg.n_action_steps = int(n_action_steps)
+        n_steps = int(n_action_steps)
+        if n_steps <= 0 or n_steps > int(policy_cfg.chunk_size):
+            raise ValueError(
+                f"n_action_steps must be in [1, {policy_cfg.chunk_size}], got {n_steps}"
+            )
+        policy_cfg.n_action_steps = n_steps
 
     base_policy = SmolVLAPolicy(policy_cfg)
     wm_cfg = WorldModelConfig.from_dict(meta.get("world_model"))
+    ft_cfg = FineTuningConfig.from_dict(meta.get("fine_tuning"))
 
     if "cross_embodiment" in meta:
         ce_meta = meta["cross_embodiment"]
@@ -254,15 +261,16 @@ def load_xvla_checkpoint_for_eval(
     elif wm_cfg.enabled:
         wrapper = WorldModelSmolVLAWrapper(base_policy, wm_config=wm_cfg)
     else:
-        wrapper = make_policy(cfg=policy_cfg, pretrained_path=checkpoint_dir)
+        wrapper = base_policy
+
+    if ft_cfg.regime == "vlm_lora":
+        apply_fine_tuning_regime(wrapper, ft_cfg)
 
     weights_file = checkpoint_dir / "model.safetensors"
     if weights_file.exists():
         state_dict = load_file(str(weights_file), device="cpu")
         target = wrapper.base_policy if hasattr(wrapper, "base_policy") else wrapper
-        target.load_state_dict(state_dict, strict=True)
-        if any(t.dtype == torch.bfloat16 for t in state_dict.values()):
-            target.model.vlm_with_expert.vlm.to(dtype=torch.bfloat16)
+        load_policy_state_dict(target, state_dict)
 
     wm_file = checkpoint_dir / "world_model_head.pt"
     if wm_file.exists() and getattr(wrapper, "world_model_head", None) is not None:
@@ -324,8 +332,13 @@ def run_closed_loop_eval(
 
     envs = make_env(env_cfg, n_envs=batch_size, use_async_envs=use_async)
     started = utc_now()
-    t0 = time.time()
+    t0 = time.perf_counter()
     per_task: list[dict[str, Any]] = []
+    base_pol = policy.base_policy if hasattr(policy, "base_policy") else policy
+    total_env_steps = 0
+    total_replan_calls = 0
+    policy_time_s = 0.0
+    sim_time_s = 0.0
     try:
         n_batches = (n_episodes + batch_size - 1) // batch_size
         for group, task_dict in envs.items():
@@ -340,11 +353,6 @@ def run_closed_loop_eval(
                     policy.reset()
                     preprocessor.reset()
                     postprocessor.reset()
-                    prepare_observation = (
-                        prepare_canonical_observation
-                        if vec_env.metadata.get("canonical_observations", False)
-                        else preprocess_observation
-                    )
                     done = np.zeros(vec_env.num_envs, dtype=bool)
                     success = np.zeros(vec_env.num_envs, dtype=bool)
                     rewards = np.zeros(vec_env.num_envs, dtype=np.float64)
@@ -355,6 +363,12 @@ def run_closed_loop_eval(
                     for _step in range(max_steps):
                         if bool(done[:cur_batch].all()):
                             break
+                        sim_t0 = time.perf_counter()
+                        prepare_observation = (
+                            prepare_canonical_observation
+                            if vec_env.metadata.get("canonical_observations", False)
+                            else preprocess_observation
+                        )
                         obs = prepare_observation(raw_obs)
                         obs = env_pre(obs)
                         if ce_meta is not None:
@@ -370,7 +384,12 @@ def run_closed_loop_eval(
                         else:
                             obs["task"] = [desc] * vec_env.num_envs
                             obs.pop("observation.environment_state", None)
+                        sim_time_s += time.perf_counter() - sim_t0
 
+                        pol_t0 = time.perf_counter()
+                        action_queue = getattr(base_pol, "_action_queue", None)
+                        if action_queue is not None and len(action_queue) == 0:
+                            total_replan_calls += 1
                         batch = preserve_extra_batch_keys(preprocessor, obs, device=device)
                         with torch.inference_mode():
                             raw_action = policy.select_action(batch)
@@ -386,8 +405,12 @@ def run_closed_loop_eval(
                             action = postprocessor(action)
                             action = env_post({ACTION: action})[ACTION]
                             action_np = action.to("cpu").numpy().astype(np.float32)
+                        policy_time_s += time.perf_counter() - pol_t0
 
+                        sim_step_t0 = time.perf_counter()
                         raw_obs, rew, term, trunc, info = vec_env.step(action_np)
+                        sim_time_s += time.perf_counter() - sim_step_t0
+                        total_env_steps += int((~done[:cur_batch]).sum())
                         step_succ = np.asarray(_extract_successes(info, vec_env.num_envs), dtype=bool)
                         active = ~done
                         rewards[active] += np.asarray(rew, dtype=np.float64)[active]
@@ -417,16 +440,30 @@ def run_closed_loop_eval(
     finally:
         close_envs(envs)
 
-    wall_time = time.time() - t0
+    wall_time = time.perf_counter() - t0
     step_file = checkpoint_dir.parent / "training_state" / "training_step.json"
     checkpoint_step = json.loads(step_file.read_text()).get("step") if step_file.exists() else None
     results = summarize_rollout_results(per_task, eval_s=wall_time)
+    effective_n_action_steps = int(n_action_steps or getattr(policy.config, "n_action_steps", 50))
+    control_metrics = {
+        "n_action_steps": effective_n_action_steps,
+        "chunk_size": int(getattr(policy.config, "chunk_size", 50)),
+        "total_env_steps": total_env_steps,
+        "total_replan_calls": total_replan_calls,
+        "policy_time_s": policy_time_s,
+        "sim_time_s": sim_time_s,
+        "mean_policy_ms_per_step": 1000.0 * policy_time_s / max(total_env_steps, 1),
+        "mean_replan_ms": (1000.0 * policy_time_s / total_replan_calls) if total_replan_calls > 0 else None,
+        "policy_control_hz": (total_env_steps / policy_time_s) if policy_time_s > 0 else None,
+        "closed_loop_hz": (total_env_steps / wall_time) if wall_time > 0 else None,
+    }
     summary = {
         "run_id": config["run_id"],
         "eval_name": eval_name,
         "eval_target": eval_target,
         "robot": robot,
-        "n_action_steps": n_action_steps or getattr(policy.config, "n_action_steps", None),
+        "n_action_steps": effective_n_action_steps,
+        "control_metrics": control_metrics,
         "started_utc": started,
         "exit_code": 0,
         "wall_time_s": wall_time,

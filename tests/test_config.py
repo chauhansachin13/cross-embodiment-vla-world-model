@@ -6,6 +6,7 @@ import pytest
 
 from xvla import config as xc
 from xvla.models.embodiment import STRATEGIES
+from xvla.models.tuning import FineTuningConfig
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT_CONFIGS = sorted(
@@ -95,7 +96,7 @@ def test_experiment_configs_use_the_pinned_dataset_revisions(path):
 STAGE2_AND_3_CONFIGS = [
     path
     for path in EXPERIMENT_CONFIGS
-    if xc.load_yaml(path).get("stage") in (2, 3)
+    if xc.load_yaml(path).get("stage") in (2, 3, 4)
 ]
 
 
@@ -113,6 +114,9 @@ def test_stage2_and_stage3_configs_validate(path):
         assert ce["strategy"] in STRATEGIES
         assert set(ce["robot_ratios"]) == {"franka", "sawyer"}
         assert set(config["eval_targets"]) == {"libero", "metaworld"}
+    if config["stage"] == 4:
+        ft = FineTuningConfig.from_dict(config.get("fine_tuning"))
+        assert ft.regime in ("expert_only", "vlm_lora", "full")
 
 
 def test_train_and_eval_arguments(tmp_path):

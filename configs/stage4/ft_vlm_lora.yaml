@@ -1,0 +1,47 @@
+# Stage 4 fine-tuning comparison: LoRA on SmolVLM2 text layers + trainable action expert on LIBERO-Object.
+run_id: stage4_ft_vlm_lora
+experiment_group: "LIBERO vlm_lora (r=16)"
+stage: 4
+purpose: tuning_regime
+seed: 1000
+task_list: configs/tasks/libero_object.yaml
+
+dataset:
+  repo_id: lerobot/libero
+  revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+
+fine_tuning:
+  regime: vlm_lora
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+  lora_vision: false
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 1000
+  scheduler_decay_steps: 10000
+  input_features:
+    observation.images.image: {type: VISUAL, shape: [3, 256, 256]}
+    observation.images.image2: {type: VISUAL, shape: [3, 256, 256]}
+    observation.state: {type: STATE, shape: [8]}
+
+train:
+  steps: 10000
+  batch_size: 8
+  num_workers: 2
+  log_freq: 50
+  save_freq: 1000
+  gpus: 1
+
+eval:
+  env:
+    type: libero
+  n_episodes: 10
+  batch_size: 5
+  use_async_envs: false
+  seed: 1000

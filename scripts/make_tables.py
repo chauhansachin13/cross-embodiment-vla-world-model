@@ -554,11 +554,123 @@ def stage3_tables(stage_dir: Path) -> str | None:
     return "\n".join(parts).rstrip() + "\n"
 
 
+def _params_cell(summary: dict[str, Any]) -> str:
+    learnable = summary.get("num_learnable_params")
+    total = summary.get("num_total_params")
+    if not isinstance(learnable, int) or not isinstance(total, int):
+        return MISSING
+    return f"{learnable / 1e6:.2f}M / {total / 1e6:.2f}M"
+
+
+def stage4_tables(stage_dir: Path) -> str | None:
+    if not stage_dir.is_dir():
+        return None
+    runs = _load_stage_runs(stage_dir)
+    if not runs:
+        return None
+    parts = [
+        MARKER.format(stage=stage_dir.name),
+        "",
+        "# Stage 4: fine-tuning regimes & action selection",
+        "",
+        "## Fine-tuning regimes & T4 feasibility",
+        "",
+    ]
+    run_rows = []
+    eval_rows = []
+    grouped: dict[str, list[float]] = {}
+    for item in runs:
+        cfg = item["config"]
+        ft = cfg.get("fine_tuning") or {}
+        s = item["summary"]
+        purpose = cfg.get("purpose", "tuning_regime")
+        run_rows.append(
+            [
+                f"`{item['run_id']}`",
+                fmt(purpose),
+                fmt(ft.get("regime", "expert_only")),
+                fmt(cfg.get("seed")),
+                _params_cell(s),
+                fmt(s.get("last_logged_step")),
+                fmt(cfg.get("train", {}).get("batch_size")),
+                fmt(s.get("mean_logged_updt_s"), ".3f"),
+                fmt(s.get("max_logged_mem_gb")),
+                _loss_range_cell(s),
+                fmt(s.get("exit_code")),
+            ]
+        )
+        sortable_evals = sorted(
+            item["evals"].items(),
+            key=lambda kv: (kv[1].get("n_action_steps") or 0, kv[0]),
+        )
+        for eval_name, ev in sortable_evals:
+            cm = ev.get("control_metrics") or {}
+            n_act = ev.get("n_action_steps") or cm.get("n_action_steps")
+            if purpose == "tuning_regime" and isinstance(ev.get("overall", {}).get("pc_success"), int | float):
+                base_group = cfg.get("experiment_group") or fmt(ft.get("regime", "expert_only"))
+                grouped.setdefault(f"{base_group} (H_exec={fmt(n_act)})", []).append(
+                    float(ev["overall"]["pc_success"])
+                )
+            eval_rows.append(
+                [
+                    f"`{item['run_id']}`",
+                    f"`{eval_name}`",
+                    fmt(ev.get("eval_target") or ev.get("env", {}).get("type")),
+                    fmt(n_act),
+                    fmt(cm.get("mean_policy_ms_per_step"), ".1f"),
+                    fmt(cm.get("mean_replan_ms"), ".1f"),
+                    fmt(cm.get("policy_control_hz"), ".2f"),
+                    fmt(cm.get("closed_loop_hz"), ".2f"),
+                    success_cell(ev.get("overall", {})),
+                ]
+            )
+    parts += md_table(
+        [
+            "Run",
+            "Purpose",
+            "Regime",
+            "Seed",
+            "Trainable / Total params",
+            "Steps",
+            "Batch",
+            "Mean update (s)",
+            "Peak VRAM (GB)",
+            "Loss first → last",
+            "Exit code",
+        ],
+        run_rows,
+    )
+    if eval_rows:
+        parts += ["", "## Action selection horizon & control rate", ""]
+        parts += md_table(
+            [
+                "Run",
+                "Eval",
+                "Target",
+                "Action steps",
+                "Policy ms/step",
+                "Replan ms",
+                "Policy Hz",
+                "Closed-loop Hz",
+                "Success",
+            ],
+            eval_rows,
+        )
+    if grouped:
+        parts += ["", "## Seed summary", ""]
+        parts += md_table(
+            ["Setup", "Closed-loop success (mean ± std)"],
+            [[name, _mean_std_cell(vals)] for name, vals in sorted(grouped.items())],
+        )
+    return "\n".join(parts).rstrip() + "\n"
+
+
 STAGES: dict[str, Callable[[Path], str | None]] = {
     "stage0": stage0_tables,
     "stage1": stage1_tables,
     "stage2": stage2_tables,
     "stage3": stage3_tables,
+    "stage4": stage4_tables,
 }
 
 

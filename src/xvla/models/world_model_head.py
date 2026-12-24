@@ -310,22 +310,29 @@ class WorldModelSmolVLAWrapper(nn.Module):
         self.main_camera_key = resolve_main_camera_key(
             base_policy.config.image_features, wm_config.main_camera_key
         )
-        vlm_with_expert = base_policy.model.vlm_with_expert
-        expert_dim = int(vlm_with_expert.expert_hidden_size)
-        target_dim = int(vlm_with_expert.config.text_config.hidden_size)
-
-        self.world_model_head = WorldModelHead(
-            expert_hidden_size=expert_dim,
-            target_dim=target_dim,
-            hidden_dim=wm_config.hidden_dim,
-            head_type=wm_config.head_type,
-            dropout=wm_config.dropout,
-        )
-        self.wm_loss_fn = LatentWorldModelLoss(self.world_model_head, loss_weight=wm_config.loss_weight)
-
+        self.world_model_head: WorldModelHead | None = None
+        self.wm_loss_fn: LatentWorldModelLoss | None = None
         self._captured_expert_hidden: Tensor | None = None
-        hook_target = action_out_module if action_out_module is not None else base_policy.model.action_out_proj
-        self._hook_handle = hook_target.register_forward_pre_hook(self._capture_expert_hidden)
+        self._hook_handle = None
+        if wm_config.enabled and wm_config.loss_weight > 0:
+            vlm_with_expert = base_policy.model.vlm_with_expert
+            expert_dim = int(vlm_with_expert.expert_hidden_size)
+            target_dim = int(vlm_with_expert.config.text_config.hidden_size)
+
+            self.world_model_head = WorldModelHead(
+                expert_hidden_size=expert_dim,
+                target_dim=target_dim,
+                hidden_dim=wm_config.hidden_dim,
+                head_type=wm_config.head_type,
+                dropout=wm_config.dropout,
+            )
+            self.wm_loss_fn = LatentWorldModelLoss(
+                self.world_model_head, loss_weight=wm_config.loss_weight
+            )
+            hook_target = (
+                action_out_module if action_out_module is not None else base_policy.model.action_out_proj
+            )
+            self._hook_handle = hook_target.register_forward_pre_hook(self._capture_expert_hidden)
 
     def _capture_expert_hidden(self, _module: nn.Module, inputs: tuple[Any, ...]) -> None:
         if inputs and isinstance(inputs[0], Tensor):
@@ -389,11 +396,12 @@ class WorldModelSmolVLAWrapper(nn.Module):
 
         out = Path(save_directory)
         self.base_policy.save_pretrained(out)
-        torch.save(
-            {
-                "world_model_config": self.wm_config.__dict__,
-                "main_camera_key": self.main_camera_key,
-                "state_dict": self.world_model_head.state_dict(),
-            },
-            out / "world_model_head.pt",
-        )
+        if self.world_model_head is not None:
+            torch.save(
+                {
+                    "world_model_config": self.wm_config.__dict__,
+                    "main_camera_key": self.main_camera_key,
+                    "state_dict": self.world_model_head.state_dict(),
+                },
+                out / "world_model_head.pt",
+            )

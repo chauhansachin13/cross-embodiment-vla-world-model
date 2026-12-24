@@ -34,6 +34,7 @@ from xvla.data.mixed_embodiment import (  # noqa: E402
 from xvla.data.task_lists import dataset_episode_tasks, load_task_list, select_episodes  # noqa: E402
 from xvla.eval.rollout import preserve_extra_batch_keys  # noqa: E402
 from xvla.models.embodiment import CrossEmbodimentSmolVLAWrapper, get_strategy  # noqa: E402
+from xvla.models.tuning import FineTuningConfig, apply_fine_tuning_regime, load_policy_state_dict  # noqa: E402
 from xvla.models.world_model_head import (  # noqa: E402
     WorldModelConfig,
     WorldModelSmolVLAWrapper,
@@ -78,6 +79,7 @@ def _apply_policy_fields(policy_cfg: Any, policy_dict: dict[str, Any]) -> None:
 def _build_stage2_components(
     config: dict[str, Any],
     wm_cfg: WorldModelConfig,
+    ft_cfg: FineTuningConfig,
     resume_pretrained_dir: Path | None,
 ) -> tuple[Any, Any, Any, Any, Any, dict[str, Any]]:
     from lerobot.configs.policies import PreTrainedConfig
@@ -103,7 +105,7 @@ def _build_stage2_components(
         policy_cfg = PreTrainedConfig.get_choice_class(config["policy"]["type"])()
         policy_cfg.input_features = input_features
         policy_cfg.output_features = output_features
-        _apply_policy_fields(policy_cfg, config["policy"])
+        _apply_policy_fields(policy_cfg, {**config["policy"], **ft_cfg.policy_overrides()})
 
     policy_cfg.validate_features()
     main_cam = resolve_main_camera_key(policy_cfg.image_features, wm_cfg.main_camera_key)
@@ -129,17 +131,16 @@ def _build_stage2_components(
 
     base_policy = SmolVLAPolicy(policy_cfg)
     wrapper = WorldModelSmolVLAWrapper(base_policy, wm_cfg)
+    if ft_cfg.regime != "expert_only" or config.get("fine_tuning"):
+        apply_fine_tuning_regime(wrapper, ft_cfg)
     if resume_pretrained_dir is not None:
         from safetensors.torch import load_file
 
         weights = resume_pretrained_dir / "model.safetensors"
         if weights.exists():
-            state_dict = load_file(str(weights), device="cpu")
-            wrapper.base_policy.load_state_dict(state_dict, strict=True)
-            if any(t.dtype == torch.bfloat16 for t in state_dict.values()):
-                wrapper.base_policy.model.vlm_with_expert.vlm.to(dtype=torch.bfloat16)
+            load_policy_state_dict(wrapper.base_policy, load_file(str(weights), device="cpu"))
         wm_pt = resume_pretrained_dir / "world_model_head.pt"
-        if wm_pt.exists():
+        if wm_pt.exists() and wrapper.world_model_head is not None:
             wrapper.world_model_head.load_state_dict(
                 torch.load(wm_pt, map_location="cpu", weights_only=True)["state_dict"]
             )
@@ -171,13 +172,14 @@ def _build_stage2_components(
         drop_last=True,
     )
 
-    meta_info = {"world_model": wm_cfg.__dict__, "main_camera_key": main_cam}
+    meta_info = {"world_model": wm_cfg.__dict__, "main_camera_key": main_cam, "fine_tuning": ft_cfg.to_dict()}
     return wrapper, policy_cfg, preprocessor, postprocessor, dataloader, meta_info
 
 
 def _build_stage3_components(
     config: dict[str, Any],
     wm_cfg: WorldModelConfig,
+    ft_cfg: FineTuningConfig,
     resume_pretrained_dir: Path | None,
 ) -> tuple[Any, Any, Any, Any, Any, dict[str, Any]]:
     from lerobot.configs import FeatureType, NormalizationMode, PolicyFeature
@@ -210,7 +212,7 @@ def _build_stage3_components(
             "STATE": NormalizationMode.IDENTITY,
             "ACTION": NormalizationMode.IDENTITY,
         }
-        _apply_policy_fields(policy_cfg, config["policy"])
+        _apply_policy_fields(policy_cfg, {**config["policy"], **ft_cfg.policy_overrides()})
 
     policy_cfg.validate_features()
 
@@ -288,15 +290,14 @@ def _build_stage3_components(
 
     base_policy = SmolVLAPolicy(policy_cfg)
     wrapper = CrossEmbodimentSmolVLAWrapper(base_policy, strategy=strategy, wm_config=wm_cfg)
+    if ft_cfg.regime != "expert_only" or config.get("fine_tuning"):
+        apply_fine_tuning_regime(wrapper, ft_cfg)
     if resume_pretrained_dir is not None:
         from safetensors.torch import load_file
 
         weights = resume_pretrained_dir / "model.safetensors"
         if weights.exists():
-            state_dict = load_file(str(weights), device="cpu")
-            wrapper.base_policy.load_state_dict(state_dict, strict=True)
-            if any(t.dtype == torch.bfloat16 for t in state_dict.values()):
-                wrapper.base_policy.model.vlm_with_expert.vlm.to(dtype=torch.bfloat16)
+            load_policy_state_dict(wrapper.base_policy, load_file(str(weights), device="cpu"))
         wm_pt = resume_pretrained_dir / "world_model_head.pt"
         if wm_pt.exists() and wrapper.world_model_head is not None:
             wrapper.world_model_head.load_state_dict(
@@ -315,6 +316,7 @@ def _build_stage3_components(
 
     meta_info = {
         "world_model": wm_cfg.__dict__,
+        "fine_tuning": ft_cfg.to_dict(),
         "cross_embodiment": {
             "strategy": strategy.name,
             "strategy_overrides": ce_cfg.get("strategy_overrides"),
@@ -435,13 +437,14 @@ def main() -> int:
         start_step = int(read_json(resume_state_dir / "training_step.json")["step"])
 
     wm_cfg = WorldModelConfig.from_dict(config.get("world_model"))
+    ft_cfg = FineTuningConfig.from_dict(config.get("fine_tuning"))
     if config.get("cross_embodiment") or config.get("datasets"):
         wrapper, policy_cfg, preprocessor, postprocessor, dataloader, meta_info = _build_stage3_components(
-            config, wm_cfg, resume_pretrained_dir
+            config, wm_cfg, ft_cfg, resume_pretrained_dir
         )
     else:
         wrapper, policy_cfg, preprocessor, postprocessor, dataloader, meta_info = _build_stage2_components(
-            config, wm_cfg, resume_pretrained_dir
+            config, wm_cfg, ft_cfg, resume_pretrained_dir
         )
 
     trainable_params = [p for p in wrapper.parameters() if p.requires_grad]

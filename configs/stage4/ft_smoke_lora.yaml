@@ -1,0 +1,48 @@
+# Stage 4 smoke check: LoRA on SmolVLM2 text layers + trainable action expert (40 steps + 10/25/50 eval sweep).
+run_id: stage4_ft_smoke_lora
+stage: 4
+purpose: smoke check
+seed: 1000
+
+dataset:
+  repo_id: lerobot/libero
+  revision: a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4
+  episodes: [0, 1, 2, 3, 4]
+
+fine_tuning:
+  regime: vlm_lora
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+  lora_vision: false
+
+policy:
+  type: smolvla
+  load_vlm_weights: true
+  push_to_hub: false
+  device: cuda
+  scheduler_warmup_steps: 10
+  scheduler_decay_steps: 40
+  input_features:
+    observation.images.image: {type: VISUAL, shape: [3, 256, 256]}
+    observation.images.image2: {type: VISUAL, shape: [3, 256, 256]}
+    observation.state: {type: STATE, shape: [8]}
+
+train:
+  steps: 40
+  batch_size: 8
+  num_workers: 2
+  log_freq: 10
+  save_freq: 20
+  gpus: 1
+
+eval:
+  env:
+    type: libero
+    task: libero_object
+    task_ids: [0]
+  n_episodes: 1
+  batch_size: 1
+  use_async_envs: false
+  seed: 1000

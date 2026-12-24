@@ -185,3 +185,53 @@ def test_stage1_separates_checks_from_baselines(tmp_path):
     assert "| `stage1_speed_libero_fp16` | speed check | fp16 | not logged | 8 | not logged | not logged | not logged | 1 |" in text
     assert "| `stage1_libero_object_specialist` | 1000 | libero | 10000 |" in text
     assert "40/100 (40.0%)" in text
+
+
+def test_stage4_tables_from_logs(tmp_path):
+    logs = tmp_path / "logs"
+    r4 = logs / "stage4" / "runs" / "stage4_ft_vlm_lora"
+    write(
+        r4 / "run_info.json",
+        {
+            "run_id": "stage4_ft_vlm_lora",
+            "config": {
+                "seed": 1000,
+                "purpose": "tuning_regime",
+                "experiment_group": "LIBERO vlm_lora (r=16)",
+                "fine_tuning": {"regime": "vlm_lora"},
+                "train": {"batch_size": 8},
+            },
+        },
+    )
+    write(
+        r4 / "train_summary.json",
+        {
+            "exit_code": 0,
+            "last_logged_step": 10000,
+            "mean_logged_updt_s": 2.41,
+            "max_logged_mem_gb": 4.82,
+            "first_logged_loss": 2.1,
+            "last_logged_loss": 0.35,
+            "num_learnable_params": 102500000,
+            "num_total_params": 452700000,
+        },
+    )
+    write(
+        r4 / "eval" / "eval_h10" / "eval_summary.json",
+        {
+            "n_action_steps": 10,
+            "env": {"type": "libero"},
+            "control_metrics": {
+                "n_action_steps": 10,
+                "mean_policy_ms_per_step": 18.5,
+                "mean_replan_ms": 185.0,
+                "policy_control_hz": 54.05,
+                "closed_loop_hz": 22.1,
+            },
+            "overall": {"n_success": 6, "n_episodes": 10, "pc_success": 60.0},
+        },
+    )
+    text = make_tables.build_all(logs)["stage4.md"]
+    assert "102.50M / 452.70M" in text
+    assert "| `stage4_ft_vlm_lora` | `eval_h10` | libero | 10 | 18.5 | 185.0 | 54.05 | 22.10 | 6/10 (60.0%) |" in text
+    assert "LIBERO vlm_lora (r=16) (H_exec=10)" in text
