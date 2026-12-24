@@ -351,46 +351,83 @@ def _pick_eval(evals: dict[str, dict[str, Any]], target: str | None = None) -> d
     return evals[sorted(evals)[-1]]
 
 
+def _loss_range_cell(summary: dict[str, Any]) -> str:
+    first, last = summary.get("first_logged_loss"), summary.get("last_logged_loss")
+    if first is None and last is None:
+        return MISSING
+    return f"{fmt(first)} → {fmt(last)}"
+
+
 def stage1_tables(stage_dir: Path) -> str | None:
     if not stage_dir.is_dir():
         return None
     runs = _load_stage_runs(stage_dir)
     if not runs:
         return None
-    parts = [MARKER.format(stage=stage_dir.name), "", "# Stage 1: single-robot baselines", "", "## Training & closed-loop evaluation", ""]
-    rows = []
-    grouped: dict[str, list[float]] = {}
-    for item in runs:
-        cfg = item["config"]
-        s = item["summary"]
-        ev = _pick_eval(item["evals"])
-        env_type = ev.get("env", {}).get("type") if ev else cfg.get("eval", {}).get("env", {}).get("type")
-        group = cfg.get("experiment_group") or item["run_id"]
-        if ev and isinstance(ev.get("overall", {}).get("pc_success"), int | float):
-            grouped.setdefault(f"{group} ({env_type})", []).append(float(ev["overall"]["pc_success"]))
-        rows.append(
-            [
-                f"`{item['run_id']}`",
-                fmt(cfg.get("seed")),
-                fmt(env_type),
-                fmt(s.get("last_logged_step")),
-                fmt(cfg.get("train", {}).get("batch_size")),
-                fmt(s.get("mean_logged_updt_s"), ".3f"),
-                fmt(s.get("max_logged_mem_gb")),
-                f"{fmt(s.get('first_logged_loss'))} → {fmt(s.get('last_logged_loss'))}",
-                success_cell(ev.get("overall", {})) if ev else MISSING,
-            ]
-        )
-    parts += md_table(
-        ["Run", "Seed", "Benchmark", "Steps", "Batch", "Mean update (s)", "Peak VRAM (GB)", "Loss first → last", "Success"],
-        rows,
-    )
-    if grouped:
-        parts += ["", "## Seed summary", ""]
+    parts = [MARKER.format(stage=stage_dir.name), "", "# Stage 1: single-robot baselines"]
+    checks = [item for item in runs if item["config"].get("purpose", "baseline") != "baseline"]
+    baselines = [item for item in runs if item["config"].get("purpose", "baseline") == "baseline"]
+
+    if checks:
+        check_rows = []
+        for item in checks:
+            cfg = item["config"]
+            s = item["summary"]
+            precision = cfg.get("train", {}).get("accelerator", {}).get("mixed_precision", "default")
+            check_rows.append(
+                [
+                    f"`{item['run_id']}`",
+                    fmt(cfg.get("purpose")),
+                    fmt(precision),
+                    fmt(s.get("last_logged_step")),
+                    fmt(cfg.get("train", {}).get("batch_size")),
+                    fmt(s.get("mean_logged_updt_s"), ".3f"),
+                    fmt(s.get("max_logged_mem_gb")),
+                    _loss_range_cell(s),
+                    fmt(s.get("exit_code")),
+                ]
+            )
+        parts += ["", "## Pre-run checks (speed & Hub resume, not baseline results)", ""]
         parts += md_table(
-            ["Baseline", "Closed-loop success (mean ± std)"],
-            [[name, _mean_std_cell(vals)] for name, vals in sorted(grouped.items())],
+            ["Run", "Purpose", "Precision", "Steps", "Batch", "Mean update (s)", "Peak VRAM (GB)", "Loss first → last", "Exit code"],
+            check_rows,
         )
+
+    if baselines:
+        parts += ["", "## Training & closed-loop evaluation", ""]
+        rows = []
+        grouped: dict[str, list[float]] = {}
+        for item in baselines:
+            cfg = item["config"]
+            s = item["summary"]
+            ev = _pick_eval(item["evals"])
+            env_type = ev.get("env", {}).get("type") if ev else cfg.get("eval", {}).get("env", {}).get("type")
+            group = cfg.get("experiment_group") or item["run_id"]
+            if ev and isinstance(ev.get("overall", {}).get("pc_success"), int | float):
+                grouped.setdefault(f"{group} ({env_type})", []).append(float(ev["overall"]["pc_success"]))
+            rows.append(
+                [
+                    f"`{item['run_id']}`",
+                    fmt(cfg.get("seed")),
+                    fmt(env_type),
+                    fmt(s.get("last_logged_step")),
+                    fmt(cfg.get("train", {}).get("batch_size")),
+                    fmt(s.get("mean_logged_updt_s"), ".3f"),
+                    fmt(s.get("max_logged_mem_gb")),
+                    _loss_range_cell(s),
+                    success_cell(ev.get("overall", {})) if ev else MISSING,
+                ]
+            )
+        parts += md_table(
+            ["Run", "Seed", "Benchmark", "Steps", "Batch", "Mean update (s)", "Peak VRAM (GB)", "Loss first → last", "Success"],
+            rows,
+        )
+        if grouped:
+            parts += ["", "## Seed summary", ""]
+            parts += md_table(
+                ["Baseline", "Closed-loop success (mean ± std)"],
+                [[name, _mean_std_cell(vals)] for name, vals in sorted(grouped.items())],
+            )
     return "\n".join(parts).rstrip() + "\n"
 
 

@@ -163,3 +163,25 @@ def test_stage2_and_stage3_tables_from_logs(tmp_path):
     tables = make_tables.build_all(logs)
     assert "stage2.md" in tables and "7/10 (70.0%)" in tables["stage2.md"]
     assert "stage3.md" in tables and "8/10 (80.0%)" in tables["stage3.md"] and "6/10 (60.0%)" in tables["stage3.md"]
+
+
+def test_stage1_separates_checks_from_baselines(tmp_path):
+    logs = tmp_path / "logs"
+    c_def = logs / "stage1" / "runs" / "stage1_speed_libero_default"
+    write(c_def / "run_info.json", {"run_id": "stage1_speed_libero_default", "config": {"purpose": "speed check", "train": {"batch_size": 8}}})
+    write(c_def / "train_summary.json", {"exit_code": 0, "last_logged_step": 60, "mean_logged_updt_s": 2.075, "max_logged_mem_gb": 2.57, "first_logged_loss": 2.043, "last_logged_loss": 1.497})
+
+    c_fp16 = logs / "stage1" / "runs" / "stage1_speed_libero_fp16"
+    write(c_fp16 / "run_info.json", {"run_id": "stage1_speed_libero_fp16", "config": {"purpose": "speed check", "train": {"batch_size": 8, "accelerator": {"mixed_precision": "fp16"}}}})
+    write(c_fp16 / "train_summary.json", {"exit_code": 1})
+
+    b1 = logs / "stage1" / "runs" / "stage1_libero_object_specialist"
+    write(b1 / "run_info.json", {"run_id": "stage1_libero_object_specialist", "config": {"purpose": "baseline", "seed": 1000, "train": {"batch_size": 8}, "eval": {"env": {"type": "libero"}}}})
+    write(b1 / "train_summary.json", {"exit_code": 0, "last_logged_step": 10000, "mean_logged_updt_s": 2.1, "max_logged_mem_gb": 2.6, "first_logged_loss": 2.1, "last_logged_loss": 0.4})
+    write(b1 / "eval" / "eval_10ep" / "eval_summary.json", {"env": {"type": "libero"}, "overall": {"n_success": 40, "n_episodes": 100, "pc_success": 40.0}})
+
+    text = make_tables.build_all(logs)["stage1.md"]
+    assert "Pre-run checks" in text
+    assert "| `stage1_speed_libero_fp16` | speed check | fp16 | not logged | 8 | not logged | not logged | not logged | 1 |" in text
+    assert "| `stage1_libero_object_specialist` | 1000 | libero | 10000 |" in text
+    assert "40/100 (40.0%)" in text
