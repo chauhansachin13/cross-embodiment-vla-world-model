@@ -1,0 +1,34 @@
+{
+  "run_id": "stage1_speed_libero_fp16",
+  "steps_requested": 60,
+  "log_freq": 10,
+  "hub_repo": null,
+  "status": "failed",
+  "finished_utc": "2026-12-24T18:12:22Z",
+  "exit_code": 1,
+  "wall_time_s": 49.55005168914795,
+  "sessions": [
+    {
+      "session": 1,
+      "started_utc": "2026-12-24T18:11:33Z",
+      "first_step": 0,
+      "elapsed_s": 49.6,
+      "git": {
+        "commit": "ce63b828963552637097e8cd561eea4e51f32858",
+        "branch": "main",
+        "dirty": false
+      },
+      "wall_time_s": 49.55005168914795,
+      "exit_code": 1,
+      "status": "failed"
+    }
+  ],
+  "checkpoint_step": null,
+  "hub_checkpoint_step": null,
+  "hub_upload_failures": null,
+  "dataset_num_frames": 66984,
+  "dataset_num_episodes": 454,
+  "num_learnable_params": 99880992,
+  "num_total_params": 450046176,
+  "logged_points": 0
+}

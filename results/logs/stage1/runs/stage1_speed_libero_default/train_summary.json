@@ -1,0 +1,42 @@
+{
+  "run_id": "stage1_speed_libero_default",
+  "steps_requested": 60,
+  "log_freq": 10,
+  "hub_repo": null,
+  "status": "finished",
+  "finished_utc": "2026-12-24T18:11:28Z",
+  "exit_code": 0,
+  "wall_time_s": 199.42662644386292,
+  "sessions": [
+    {
+      "session": 1,
+      "started_utc": "2026-12-24T18:08:08Z",
+      "first_step": 0,
+      "elapsed_s": 199.4,
+      "git": {
+        "commit": "ce63b828963552637097e8cd561eea4e51f32858",
+        "branch": "main",
+        "dirty": false
+      },
+      "last_logged_step": 60,
+      "wall_time_s": 199.42662644386292,
+      "exit_code": 0,
+      "status": "finished"
+    }
+  ],
+  "checkpoint_step": null,
+  "hub_checkpoint_step": null,
+  "hub_upload_failures": null,
+  "dataset_num_frames": 66984,
+  "dataset_num_episodes": 454,
+  "num_learnable_params": 99880992,
+  "num_total_params": 450046176,
+  "logged_points": 6,
+  "first_logged_step": 10,
+  "first_logged_loss": 2.043,
+  "last_logged_step": 60,
+  "last_logged_loss": 1.497,
+  "max_logged_mem_gb": 2.57,
+  "mean_logged_updt_s": 2.0751666666666666,
+  "mean_logged_step_s": 2.479833333333333
+}
