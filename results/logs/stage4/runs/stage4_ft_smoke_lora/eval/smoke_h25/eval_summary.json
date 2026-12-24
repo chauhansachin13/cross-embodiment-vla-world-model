@@ -1,0 +1,85 @@
+{
+  "run_id": "stage4_ft_smoke_lora",
+  "eval_name": "smoke_h25",
+  "eval_target": null,
+  "robot": "franka",
+  "n_action_steps": 25,
+  "control_metrics": {
+    "n_action_steps": 25,
+    "chunk_size": 50,
+    "total_env_steps": 280,
+    "total_replan_calls": 0,
+    "policy_time_s": 9.270985743000665,
+    "sim_time_s": 8.503519911001717,
+    "mean_policy_ms_per_step": 33.110663367859516,
+    "mean_replan_ms": null,
+    "policy_control_hz": 30.20175068345803,
+    "closed_loop_hz": 10.906189643813661
+  },
+  "started_utc": "2026-12-24T20:01:26Z",
+  "exit_code": 0,
+  "wall_time_s": 25.673494515000016,
+  "checkpoint": "last",
+  "checkpoint_step": 40,
+  "env": {
+    "type": "libero",
+    "task": "libero_object",
+    "task_ids": [
+      0
+    ]
+  },
+  "n_episodes_per_task": 1,
+  "seed": 1000,
+  "policy_overrides": {},
+  "overall": {
+    "n_success": 0,
+    "n_episodes": 1,
+    "pc_success": 0.0,
+    "pc_success_ci95": null,
+    "avg_sum_reward": 0.0,
+    "eval_s": 25.673494515000016
+  },
+  "per_task": [
+    {
+      "task_group": "libero_object",
+      "task_id": 0,
+      "n_success": 0,
+      "n_episodes": 1,
+      "pc_success": 0.0
+    }
+  ],
+  "git": {
+    "commit": "a703f76f95f8c0ae0c11dee75a2b5427627a1feb",
+    "branch": "main",
+    "dirty": false
+  },
+  "packages": {
+    "lerobot": {
+      "version": "0.7.1",
+      "url": "https://github.com/huggingface/lerobot.git",
+      "commit": "56d1c5b1829bb3f06e719f1bd80441bb117de77d"
+    },
+    "torch": {
+      "version": "2.15.0+cu132"
+    },
+    "metaworld": {
+      "version": "3.0.0"
+    },
+    "hf-libero": {
+      "version": "0.1.6"
+    }
+  },
+  "hardware": {
+    "python": "3.12.3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 2,
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpus": [
+      "Tesla T4"
+    ],
+    "mps_available": false
+  }
+}

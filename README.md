@@ -2,7 +2,7 @@
 
 One Vision-Language-Action (VLA) policy for two simulated robots with different action spaces, a 7-D Franka Panda arm (LIBERO) and a 4-D Sawyer arm (Meta-World), trained with an auxiliary latent world-model objective.
 
-> **Status: Stage 0 is done; Stage 1, Stage 2, and Stage 3 code, configs, unit tests, and Colab notebooks are built, and Stage 1 (`fp16` precision check), Stage 2, & Stage 3 pipeline smoke checks + 100 scripted Meta-World episodes are verified on Colab T4.** Full 10k/20k-step Stage 1–3 experiment sweeps (`RUN_FULL_BASELINES=True` / `RUN_FULL_ABLATIONS=True` / `RUN_FULL_EXPERIMENTS=True`) have not been run yet, so no method comparison results are claimed yet. Every number that appears here comes from a logged run.
+> **Status: Stage 0 is done; Stages 1–4 code, configs, unit tests, and Colab notebooks are built, and Stage 1 (`fp16` precision check), Stage 2, Stage 3 (+ 100 scripted Meta-World episodes), and Stage 4 (tuning-regime T4 feasibility + LoRA resume + `10/25/50` action-horizon sweep) smoke checks are verified on Colab T4.** Full 10k/20k-step Stage 1–4 experiment sweeps (`RUN_FULL_*=True`) have not been run yet, so no method comparison results are claimed yet. Every number that appears here comes from a logged run.
 
 ## Why this project
 
@@ -107,6 +107,16 @@ What the smoke test caught: the first Meta-World evaluation stopped before its f
 - `stage3_ce_smoke` (`aligned_masked_tag`, `1:1` Franka:Sawyer, 200 steps with world-model loss) trained in `675.3` s (`3.7` GB peak VRAM; loss `2.043 → 1.077`) and evaluated closed-loop in both LIBERO (`0/1`) and Meta-World (`0/1`, `avg_sum_reward` `184.26`).
 
 Full 20k-step strategy, data-ratio, and scripted-mix runs (`configs/stage3/`) remain to be run via [notebooks/stage3_cross_embodiment.ipynb](notebooks/stage3_cross_embodiment.ipynb).
+
+### Stage 4: fine-tuning regimes, T4 feasibility & action-horizon sweep (smoke check, not a result)
+
+[results/stage4.md](results/stage4.md) is generated from [results/logs/stage4/](results/logs/stage4/). On a Colab T4 (`14.56` GiB VRAM, `batch_size=8` on LIBERO-Object):
+- `expert_only` (`stage4_ft_smoke_expert`, `99.88M / 450.05M` trainable): `2.018` s/step mean update, `2.67` GB peak VRAM (`exit_code: 0`).
+- `vlm_lora` (`stage4_ft_smoke_lora`, `r=16` on SmolVLM2 text layers, `101.42M / 451.58M` trainable): `2.327` s/step mean update, `2.88` GB peak VRAM, verified stop-at-step 20 and `--resume` to step 40 (`exit_code: 0`, loss `2.318 → 1.809`).
+- `full` (`stage4_ft_smoke_full`, `392.90M / 450.05M` trainable): `exit_code: 1` (`torch.OutOfMemoryError` on `14.56` GiB T4 at `batch_size=8`).
+- Action-selection evaluation sweep on `stage4_ft_smoke_lora` (`0/1` over 1 episode per setting): `n_action_steps=10` ran at `66.7` ms/step (`14.99` Hz policy rate, `4.15` Hz closed-loop); `n_action_steps=25` at `33.1` ms/step (`30.20` Hz policy rate, `10.91` Hz closed-loop); `n_action_steps=50` at `22.0` ms/step (`45.42` Hz policy rate, `12.53` Hz closed-loop).
+
+Full 10k-step Stage 4 comparisons remain to be run via [notebooks/stage4_extras.ipynb](notebooks/stage4_extras.ipynb).
 
 ## References
 

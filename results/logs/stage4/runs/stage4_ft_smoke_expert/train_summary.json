@@ -1,0 +1,42 @@
+{
+  "run_id": "stage4_ft_smoke_expert",
+  "steps_requested": 20,
+  "log_freq": 10,
+  "hub_repo": null,
+  "status": "finished",
+  "finished_utc": "2026-12-24T19:56:35Z",
+  "exit_code": 0,
+  "wall_time_s": 97.28121995925903,
+  "sessions": [
+    {
+      "session": 1,
+      "started_utc": "2026-12-24T19:54:58Z",
+      "first_step": 0,
+      "elapsed_s": 97.3,
+      "git": {
+        "commit": "a703f76f95f8c0ae0c11dee75a2b5427627a1feb",
+        "branch": "main",
+        "dirty": false
+      },
+      "last_logged_step": 20,
+      "wall_time_s": 97.28121995925903,
+      "exit_code": 0,
+      "status": "finished"
+    }
+  ],
+  "checkpoint_step": null,
+  "hub_checkpoint_step": null,
+  "hub_upload_failures": null,
+  "dataset_num_frames": 1406,
+  "dataset_num_episodes": 5,
+  "num_learnable_params": 99880992,
+  "num_total_params": 450046176,
+  "logged_points": 2,
+  "first_logged_step": 10,
+  "first_logged_loss": 2.467,
+  "last_logged_step": 20,
+  "last_logged_loss": 1.994,
+  "max_logged_mem_gb": 2.67,
+  "mean_logged_updt_s": 2.0175,
+  "mean_logged_step_s": 2.1045
+}

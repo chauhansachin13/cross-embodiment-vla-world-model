@@ -167,6 +167,19 @@ def summarize_rollout_results(per_task: list[dict[str, Any]], eval_s: float) -> 
     }
 
 
+def _action_queue_is_empty(policy_obj: Any) -> bool:
+    """Return True when the policy's action queue will trigger a chunk replan on the next step."""
+    queues = getattr(policy_obj, "_queues", None)
+    if isinstance(queues, dict):
+        for key in ("action", "actions"):
+            if key in queues and queues[key] is not None:
+                return len(queues[key]) == 0
+    queue = getattr(policy_obj, "_action_queue", None)
+    if queue is not None:
+        return len(queue) == 0
+    return False
+
+
 def _extract_successes(info: dict[str, Any], num_envs: int) -> list[bool]:
     if "final_info" in info:
         final_info = info["final_info"]
@@ -387,8 +400,7 @@ def run_closed_loop_eval(
                         sim_time_s += time.perf_counter() - sim_t0
 
                         pol_t0 = time.perf_counter()
-                        action_queue = getattr(base_pol, "_action_queue", None)
-                        if action_queue is not None and len(action_queue) == 0:
+                        if _action_queue_is_empty(base_pol):
                             total_replan_calls += 1
                         batch = preserve_extra_batch_keys(preprocessor, obs, device=device)
                         with torch.inference_mode():

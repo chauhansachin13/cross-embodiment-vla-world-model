@@ -192,3 +192,13 @@ def test_apply_fine_tuning_vlm_lora_freezes_base_vlm_and_keeps_lora_and_expert_t
     assert policy.model.action_out_proj.weight.requires_grad is True
     assert wrapper.world_model_head.weight.requires_grad is True
 
+
+def test_action_queue_is_empty_handles_lerobot_queues_and_fallback():
+    from collections import deque
+
+    from xvla.eval.rollout import _action_queue_is_empty
+
+    assert _action_queue_is_empty(SimpleNamespace(_queues={"action": deque()})) is True
+    assert _action_queue_is_empty(SimpleNamespace(_queues={"action": deque([1])})) is False
+    assert _action_queue_is_empty(SimpleNamespace(_action_queue=deque())) is True
+    assert _action_queue_is_empty(SimpleNamespace()) is False

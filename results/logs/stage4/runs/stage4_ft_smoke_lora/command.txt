@@ -1,0 +1,1 @@
+/tmp/xvla-venv/bin/python /content/xvla/scripts/train_xvla.py --config /content/runs/stage4/stage4_ft_smoke_lora/resolved_config.json --output-dir /content/runs/stage4/stage4_ft_smoke_lora/lerobot

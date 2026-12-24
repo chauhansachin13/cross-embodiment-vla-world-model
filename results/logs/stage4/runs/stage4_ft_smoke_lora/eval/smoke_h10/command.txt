@@ -1,0 +1,1 @@
+/tmp/xvla-venv/bin/python /content/xvla/scripts/eval.py configs/stage4/ft_smoke_lora.yaml --runs-dir /content/runs/stage4 --name smoke_h10 --checkpoint last --n-action-steps 10

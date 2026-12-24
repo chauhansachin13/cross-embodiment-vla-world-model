@@ -1,0 +1,2 @@
+{"step_printed": "10", "samples_printed": "80", "epochs": 0.06, "metrics": {"loss": 2.467, "grdn": 21.624, "lr": 7.6e-05, "data_s": 0.138, "prep_s": 0.033, "updt_s": 2.059, "step_s": 2.229, "smp/s": 4.0, "mem_gb": 2.67, "action_loss": 2.467, "world_model_loss": 0.0}, "step": 10}
+{"step_printed": "20", "samples_printed": "160", "epochs": 0.11, "metrics": {"loss": 1.994, "grdn": 9.64, "lr": 2.5e-06, "data_s": 0.001, "prep_s": 0.003, "updt_s": 1.976, "step_s": 1.98, "smp/s": 4.0, "mem_gb": 2.67, "action_loss": 1.994, "world_model_loss": 0.0}, "step": 20}

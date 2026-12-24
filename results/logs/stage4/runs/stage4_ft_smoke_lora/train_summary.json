@@ -1,0 +1,57 @@
+{
+  "run_id": "stage4_ft_smoke_lora",
+  "steps_requested": 40,
+  "log_freq": 10,
+  "hub_repo": null,
+  "status": "finished",
+  "finished_utc": "2026-12-24T19:59:25Z",
+  "exit_code": 0,
+  "wall_time_s": 164.4050271511078,
+  "sessions": [
+    {
+      "session": 1,
+      "started_utc": "2026-12-24T19:56:40Z",
+      "first_step": 0,
+      "elapsed_s": 74.2,
+      "git": {
+        "commit": "a703f76f95f8c0ae0c11dee75a2b5427627a1feb",
+        "branch": "main",
+        "dirty": false
+      },
+      "last_logged_step": 20,
+      "wall_time_s": 74.22563600540161,
+      "exit_code": -15,
+      "status": "stopped"
+    },
+    {
+      "session": 2,
+      "started_utc": "2026-12-24T19:57:55Z",
+      "first_step": 20,
+      "elapsed_s": 90.2,
+      "git": {
+        "commit": "a703f76f95f8c0ae0c11dee75a2b5427627a1feb",
+        "branch": "main",
+        "dirty": false
+      },
+      "last_logged_step": 40,
+      "wall_time_s": 90.17939114570618,
+      "exit_code": 0,
+      "status": "finished"
+    }
+  ],
+  "checkpoint_step": 40,
+  "hub_checkpoint_step": null,
+  "hub_upload_failures": null,
+  "num_learnable_params": 101416992,
+  "num_total_params": 451582176,
+  "dataset_num_frames": 1406,
+  "dataset_num_episodes": 5,
+  "logged_points": 4,
+  "first_logged_step": 10,
+  "first_logged_loss": 2.318,
+  "last_logged_step": 40,
+  "last_logged_loss": 1.809,
+  "max_logged_mem_gb": 2.88,
+  "mean_logged_updt_s": 2.32675,
+  "mean_logged_step_s": 2.38
+}
